@@ -3,7 +3,8 @@
 import { useTheme } from "next-themes";
 import { useCallback, useState } from "react";
 import { THEME_LIST } from "@/theme/const";
-import type { FlickEvent, FlickMode } from "@/ui/flick-keyboard";
+import type { FlickEvent } from "@/ui/flick-keyboard";
+import type { FlickMode } from "@/ui/flick-keyboard-mode";
 import { applyMod, FlickKeyboard } from "@/ui/flick-keyboard";
 
 export default function Page() {

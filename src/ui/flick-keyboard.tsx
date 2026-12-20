@@ -330,6 +330,16 @@ const NUMBER_POS: Record<string, [number, number]> = {
 
 // ── Character → mode lookup ───────────────────────────────────────────────
 
+// 次に入力すべき文字を入力できるキーのID。濁音・小書き文字は変換元のキーを返す。
+function getNextKeyId(keys: FlickKey[], char: string | undefined): string | undefined {
+  if (!char) return undefined;
+  const baseChar = Object.keys(MOD_CYCLE).find((base) => MOD_CYCLE[base]?.includes(char)) ?? char;
+  const target = baseChar.toLowerCase();
+  return keys.find((key) =>
+    [key.c, key.l, key.u, key.r, key.d, ...(key.toggle ?? [])].some((value) => value?.toLowerCase() === target),
+  )?.id;
+}
+
 // ── Grid position helpers ──────────────────────────────────────────────────
 
 const COL_START: Record<number, string> = {
