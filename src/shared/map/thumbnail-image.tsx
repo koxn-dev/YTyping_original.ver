@@ -6,11 +6,9 @@ import { FaPause, FaPlay } from "react-icons/fa";
 import { useIsPreviewEnabled } from "@/app/_layout/preview-youtube";
 import type { MapListItem } from "@/server/api/routers/map";
 import {
-  getPreviewYTPlayer,
   resetPreviewVideoInfo,
   setPreviewVideoInfo,
   usePreviewVideoInfo,
-  usePreviewYTPlayer,
 } from "@/store/preview-yt-player";
 import { ThumbnailImage, thumbnailImageVariants } from "@/ui/image";
 import { TooltipWrapper } from "@/ui/tooltip";
@@ -33,13 +31,12 @@ export const MapThumbnailImage = (props: MapThumbnailImageProps) => {
   const { alt, media, size, className, imageClassName, priority = false, isStyledMap = false, duration } = props;
 
   const isPreviewEnabled = useIsPreviewEnabled();
-  const previewYTPlayer = usePreviewYTPlayer();
 
   return (
     <div className={cn("group relative my-auto select-none", className)}>
       {media ? (
         <>
-          {isPreviewEnabled && previewYTPlayer && <ThumbnailPreviewCover {...media} className={imageClassName} />}
+          {isPreviewEnabled && <ThumbnailPreviewCover {...media} className={imageClassName} />}
           {isStyledMap && <StyledMapBadge />}
           {duration != null && <DurationBadge duration={duration} />}
           <ThumbnailImage
@@ -84,7 +81,6 @@ const ThumbnailPreviewCover = (props: MapListItem["media"] & { className?: strin
 
   const previewYouTube = () => {
     if (videoId !== mapVideoId) {
-      if (!getPreviewYTPlayer()) return;
       setPreviewVideoInfo({
         videoId: mapVideoId,
         previewTime: mapPreviewTime,
