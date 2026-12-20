@@ -32,8 +32,8 @@ const notoSansJP = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
-  title: "YTyping",
-  description: "",
+  title: { default: "FORGE TYPE", template: "%s | FORGE TYPE" },
+  description: "FORGE TYPE — 工業制御システムをイメージしたオリジナル・タイピングプラットフォーム。",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
