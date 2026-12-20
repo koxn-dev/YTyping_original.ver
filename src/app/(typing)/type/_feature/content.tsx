@@ -53,7 +53,6 @@ interface ContentProps {
 }
 
 export const Content = ({ videoId, mapId }: ContentProps) => {
-  useLoadSoundEffects();
   const isFlickPlaying = useIsFlickPlaying();
   useHotkeys(
     "home, end, pageup, pagedown, capslock, `, f3, f6, space",
@@ -106,12 +105,18 @@ export const Content = ({ videoId, mapId }: ContentProps) => {
 
   return (
     <>
+      <SoundEffectsLoader />
       <div className="fixed flex h-screen w-screen flex-col items-center md:pt-2">
         <TypingLayout isLoading={isLoading} videoId={videoId} />
       </div>
       {isFlickPlaying && <FlickKeyboardContainer />}
     </>
   );
+};
+
+const SoundEffectsLoader = () => {
+  useLoadSoundEffects(useTypingOptionsState());
+  return null;
 };
 
 const TypingLayout = ({ isLoading, videoId }: { isLoading: boolean; videoId: string }) => {

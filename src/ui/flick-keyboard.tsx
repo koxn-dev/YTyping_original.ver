@@ -3,33 +3,17 @@
 import { cva } from "class-variance-authority";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
-import { getFlickModeForChar, type FlickMode } from "./flick-keyboard-mode";
+import {
+  getFlickModeForChar,
+  MOD_CYCLE,
+  type FlickEvent,
+  type FlickKey,
+  type FlickMode,
+} from "./flick-keyboard-mode";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
 type CellTheme = "light" | "dark";
-
-interface FlickKey {
-  id: string;
-  c: string;
-  l?: string;
-  u?: string;
-  r?: string;
-  d?: string;
-  face?: string;
-  sub?: string;
-  toggle?: string[];
-  type?: string;
-}
-
-type FlickEvent =
-  | { type: "tap"; key: FlickKey }
-  | { type: "flick"; char: string }
-  | { type: "space" }
-  | { type: "delete" }
-  | { type: "mod" }
-  | { type: "modConfirm" }
-  | { type: "modeSwitch"; to: FlickMode };
 
 interface FlickKeyboardProps {
   keys?: FlickKey[];
@@ -151,53 +135,7 @@ const FLICK_KEYS: FlickKey[] = [
   },
 ];
 
-const MOD_CYCLE: Record<string, string[]> = {
-  あ: ["あ", "ぁ"],
-  い: ["い", "ぃ"],
-  う: ["う", "ぅ", "ゔ"],
-  え: ["え", "ぇ"],
-  お: ["お", "ぉ"],
-  か: ["か", "が"],
-  き: ["き", "ぎ"],
-  く: ["く", "ぐ"],
-  け: ["け", "げ"],
-  こ: ["こ", "ご"],
-  さ: ["さ", "ざ"],
-  し: ["し", "じ"],
-  す: ["す", "ず"],
-  せ: ["せ", "ぜ"],
-  そ: ["そ", "ぞ"],
-  た: ["た", "だ"],
-  ち: ["ち", "ぢ"],
-  つ: ["つ", "っ", "づ"],
-  て: ["て", "で"],
-  と: ["と", "ど"],
-  は: ["は", "ば", "ぱ"],
-  ひ: ["ひ", "び", "ぴ"],
-  ふ: ["ふ", "ぶ", "ぷ"],
-  へ: ["へ", "べ", "ぺ"],
-  ほ: ["ほ", "ぼ", "ぽ"],
-  や: ["や", "ゃ"],
-  ゆ: ["ゆ", "ゅ"],
-  よ: ["よ", "ょ"],
-  わ: ["わ", "ゎ"],
-};
-
-function applyMod(ch: string): string | null {
-  for (const base in MOD_CYCLE) {
-    const arr = MOD_CYCLE[base] as string[];
-    const i = arr.indexOf(ch);
-    if (i !== -1) return arr[(i + 1) % arr.length] ?? null;
-  }
-  return null;
-}
-
-const POPUP_DELAY_MS = 300;
-const QUICK_FLICK_HIDE_DELAY_MS = 50;
-
-function ModLineStartFace() {
-  return (
-    <span className="-mt-1 flex flex-col items-center">
+  <span className="-mt-1 flex flex-col items-center">
       <span className="text-lg leading-none">^^</span>
       <span className="mt-[-19px] leading-none">_</span>
     </span>

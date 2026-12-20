@@ -73,7 +73,7 @@ export const CompactMapCard = ({ map, initialInView, imagePriority = false }: Co
   return (
     <HoverExtractCard
       variant="map"
-      cardClassName="group/card"
+      cardClassName="group/card border border-border/70 bg-card/90 transition-colors duration-200 hover:border-primary/40"
       cardHoverContentClassName="py-2"
       ref={ref}
       openDelay={50}

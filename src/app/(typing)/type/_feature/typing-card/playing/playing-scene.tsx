@@ -5,7 +5,7 @@ import { createTypingWord, executeTypingInput, handleTyping, isTypingKey, type T
 import { useEffect } from "react";
 import { getBuiltMap, useBuiltMapState } from "@/app/(typing)/type/_feature/atoms/built-map";
 import { getSession } from "@/auth/client";
-import { type FlickEvent, MOD_CYCLE } from "@/ui/flick-keyboard";
+import { MOD_CYCLE, type FlickEvent } from "@/ui/flick-keyboard-mode";
 import { cn } from "@/utils/cn";
 import { getTimezone } from "@/utils/date";
 import { getBaseUrl } from "@/utils/get-base-url";
