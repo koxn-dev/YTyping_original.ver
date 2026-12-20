@@ -31,6 +31,14 @@ export const InputTextarea = () => {
   const { startTicker, stopTicker, tickerRef, tickStartRef } = useTypingTimeTimer();
 
   const handleSubmit = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // IMEの変換確定Enterを送信操作として扱わない。
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+
+    if (e.key === "Enter" && e.repeat) {
+      e.preventDefault();
+      return;
+    }
+
     if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey) {
       const { value } = e.currentTarget;
       e.preventDefault();
@@ -217,6 +225,21 @@ const useTypingTimeTimer = () => {
       elapsedRef.current = 0;
     }
   };
+
+  useEffect(() => {
+    return () => {
+      const ticker = tickerRef.current;
+      if (!ticker) return;
+
+      ticker.stop();
+      ticker.remove(onTick);
+      if (elapsedRef.current > 0) {
+        updateTypingTimeStats((prev) => prev + elapsedRef.current);
+        elapsedRef.current = 0;
+      }
+      tickerRef.current = null;
+    };
+  }, []);
 
   return { startTicker, stopTicker, tickerRef, tickStartRef };
 };
