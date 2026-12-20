@@ -17,10 +17,7 @@ export type FlickEvent =
   | { type: "tap"; key: FlickKey }
   | { type: "flick"; char: string }
   | { type: "space" }
-  | { type: "delete" }
-  | { type: "mod" }
-  | { type: "modConfirm" }
-  | { type: "modeSwitch"; to: FlickMode };
+  | { type: "modConfirm" };
 
 export const MOD_CYCLE: Record<string, string[]> = {
   あ: ["あ", "ぁ"],

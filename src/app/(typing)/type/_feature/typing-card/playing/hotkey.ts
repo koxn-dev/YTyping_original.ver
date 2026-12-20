@@ -30,46 +30,46 @@ export const isHotKeyIgnored = (event: KeyboardEvent) => {
 
 const TIME_OFFSET_SHORTCUTKEY_RANGE = 0.1;
 
-export const playHotkey = (event: KeyboardEvent) => {
+export const playHotkey = (event: KeyboardEvent): boolean => {
   const map = getBuiltMap();
-  if (!map) return;
+  if (!map) return false;
 
   if (event.key === "Escape") {
     event.preventDefault();
     togglePause();
-    return;
+    return true;
   }
 
   const typingOptions = getTypingOptions();
-
   const scene = getScene();
   const activeSkipKey = getActiveSkipKey();
+
+  if (event.code === activeSkipKey) {
+    event.preventDefault();
+    skipLine(getLineCount());
+    return true;
+  }
 
   const isCtrlLeftRight = typingOptions.timeOffsetAdjustKey === "CTRL_LEFT_RIGHT" && event.ctrlKey;
   const isCtrlAltLeftRight =
     typingOptions.timeOffsetAdjustKey === "CTRL_ALT_LEFT_RIGHT" && event.ctrlKey && event.altKey;
-
-  if (event.code === activeSkipKey) {
-    event.preventDefault();
-    const count = getLineCount();
-    skipLine(count);
-    return;
-  }
+  let handled = false;
 
   switch (event.code) {
     case "ArrowRight":
       if (isCtrlLeftRight || isCtrlAltLeftRight) {
         setTimeOffset((prev) => Math.round((prev + TIME_OFFSET_SHORTCUTKEY_RANGE) * 100) / 100);
-
         const timeOffset = getTimeOffset();
         setNotify(
           Symbol(translate("typing.hotkey.timeOffset", { value: (timeOffset + typingOptions.timeOffset).toFixed(2) })),
         );
+        handled = true;
       } else if (scene === "replay" || scene === "practice") {
         moveNextLine();
+        handled = true;
       }
-
       break;
+
     case "ArrowLeft":
       if (isCtrlLeftRight || isCtrlAltLeftRight) {
         setTimeOffset((prev) => Math.round((prev - TIME_OFFSET_SHORTCUTKEY_RANGE) * 100) / 100);
@@ -77,63 +77,70 @@ export const playHotkey = (event: KeyboardEvent) => {
         setNotify(
           Symbol(translate("typing.hotkey.timeOffset", { value: (timeOffset + typingOptions.timeOffset).toFixed(2) })),
         );
+        handled = true;
       } else if (scene === "replay" || scene === "practice") {
         movePrevLine();
+        handled = true;
       }
       break;
 
-    case "F4": {
-      const isPlaying = scene === "play" || scene === "practice" || scene === "replay";
-      if (isPlaying) {
+    case "F4":
+      if (scene === "play" || scene === "practice" || scene === "replay") {
         restartPlay(scene);
+        handled = true;
       }
       break;
-    }
+
     case "F7":
       commitPlayModeChange();
+      handled = true;
       break;
+
     case "F9":
       if (scene === "practice") {
         stepYTPlaybackRate("down");
+        handled = true;
       }
       break;
+
     case "F10":
       if (scene === "play") {
-        const minMediaSpeed = getMinMediaSpeed();
-        cycleYTPlaybackRate({ minSpeed: minMediaSpeed });
+        cycleYTPlaybackRate({ minSpeed: getMinMediaSpeed() });
+        handled = true;
       } else if (scene === "practice") {
         stepYTPlaybackRate("up");
+        handled = true;
       }
       break;
+
     case "KanaMode":
     case "Romaji":
-      if (typingOptions.inputModeToggleKey === "ALT_KANA") {
-        if (scene !== "replay") {
-          togglePlayInputMode();
-        }
+      if (typingOptions.inputModeToggleKey === "ALT_KANA" && scene !== "replay") {
+        togglePlayInputMode();
+        handled = true;
       }
       break;
+
     case "Backspace":
       if (scene === "replay" || scene === "practice") {
         const selectLineIndex = getSelectLineIndex();
-
         const seekCount = map.typingLineIndexes[selectLineIndex - 1];
-        if (!seekCount) return;
-        moveSetLine(seekCount);
+        if (seekCount) moveSetLine(seekCount);
+        handled = true;
       }
       break;
 
     case "Tab":
-      if (typingOptions.inputModeToggleKey === "TAB") {
-        if (scene !== "replay") {
-          togglePlayInputMode();
-        }
+      if (typingOptions.inputModeToggleKey === "TAB" && scene !== "replay") {
+        togglePlayInputMode();
+        handled = true;
       }
       break;
   }
-  event.preventDefault();
-};
 
+  if (handled) event.preventDefault();
+  return handled;
+};
 const togglePause = () => {
   const isPaused = getIsPaused();
   if (isPaused) {
