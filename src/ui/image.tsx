@@ -26,6 +26,14 @@ interface ThumbnailImageBaseProps {
 type ThumbnailImageProps = ThumbnailImageBaseProps &
   ({ src: string; alt: string; fallback?: ReactNode } | { src?: string; alt?: string; fallback: ReactNode });
 
+const THUMBNAIL_SIZES = {
+  md: "(min-width: 640px) 224px, 160px",
+  sm: "160px",
+  xs: "120px",
+  "2xs": "96px",
+  "3xs": "64px",
+} as const;
+
 export const ThumbnailImage = (props: ThumbnailImageProps) => {
   const { src, alt, size, className, priority = false, fallback } = props;
   const [isImageLoaded, setIsImageLoaded] = useState(priority);
@@ -53,7 +61,7 @@ export const ThumbnailImage = (props: ThumbnailImageProps) => {
           !priority && "opacity-0 transition-opacity duration-200 will-change-opacity",
           !priority && isImageLoaded && "opacity-100",
         )}
-        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        sizes={THUMBNAIL_SIZES[size ?? "sm"]}
       />
     </div>
   );
