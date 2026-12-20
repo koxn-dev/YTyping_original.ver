@@ -163,7 +163,14 @@ const handleKeyDown = (event: KeyboardEvent) => {
           }
           setTypingWord(nextTypingWord);
           updateSuccessStatus({ isCompleted, constantRemainLineTime, updatePoint, constantLineTime });
-          updateSuccessSubstatus({ constantLineTime, isCompleted, successKey, chunkType });
+          updateSuccessSubstatus({
+            constantLineTime,
+            isCompleted,
+            successKey,
+            chunkType,
+            eventCode: event.code,
+            shiftKey: event.shiftKey,
+          });
           dispatchTypeEvent("type:success", { successKey, isCompleted, chunkType, constantLineTime, updatePoint });
 
           return { constantLineTime };
@@ -175,7 +182,12 @@ const handleKeyDown = (event: KeyboardEvent) => {
 
           triggerMissSound();
           updateMissStatus();
-          updateMissSubstatus({ constantLineTime, failKey });
+          updateMissSubstatus({
+            constantLineTime,
+            failKey,
+            eventCode: event.code,
+            shiftKey: event.shiftKey,
+          });
           dispatchTypeEvent("type:miss", { failKey });
         },
 
@@ -185,9 +197,7 @@ const handleKeyDown = (event: KeyboardEvent) => {
           }
 
           const count = getLineCount();
-          if (hasLineResultImproved(count)) {
-            saveLineResult(count, constantLineTime);
-          }
+          saveLineResult(count, constantLineTime, hasLineResultImproved(count));
 
           dispatchTypeEvent("type:lineCompleted", { constantLineTime });
 
@@ -260,9 +270,7 @@ export const handleFlickInput = (e: FlickEvent) => {
         }
 
         const count = getLineCount();
-        if (hasLineResultImproved(count)) {
-          saveLineResult(count, constantLineTime);
-        }
+        saveLineResult(count, constantLineTime, hasLineResultImproved(count));
 
         dispatchTypeEvent("type:lineCompleted", { constantLineTime });
 

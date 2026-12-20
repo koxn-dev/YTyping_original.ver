@@ -11,6 +11,7 @@ type LineResultState = {
 };
 
 const lineResultsAtom = atom<LineResultState[]>([]);
+const attemptLineResultsAtom = atom<TypingLineResult[]>([]);
 
 export const useLineResultByIndex = (index: number) =>
   useAtomValue(selectAtom(lineResultsAtom, (lineResults) => lineResults[index], deepEqual));
@@ -34,6 +35,21 @@ const setLineResultSelectedByIndex = ({ index, isSelected }: { index: number; is
 export const getLineResults = (): TypingLineResult[] => {
   return store.get(lineResultsAtom).map((result) => result.lineResult);
 };
+
+export const getAttemptLineResults = () => store.get(attemptLineResultsAtom);
+
+export const setAttemptLineResultByIndex = ({
+  index,
+  lineResult,
+}: {
+  index: number;
+  lineResult: TypingLineResult;
+}) => {
+  store.set(attemptLineResultsAtom, (prev) => {
+    if (!prev[index]) return prev;
+    return prev.map((item, i) => (i === index ? lineResult : item));
+  });
+};
 export const getLineResultByIndex = (index: number): TypingLineResult | undefined => {
   return store.get(lineResultsAtom)[index]?.lineResult;
 };
@@ -47,9 +63,11 @@ export const setInitialLineResults = (initLineResults: TypingLineResult[]) => {
     lineResultsAtom,
     initLineResults.map((lineResult) => ({ isSelected: false, lineResult })),
   );
+  store.set(attemptLineResultsAtom, initLineResults);
 };
 export const resetLineResults = () => {
   store.set(lineResultsAtom, []);
+  store.set(attemptLineResultsAtom, []);
 };
 
 const lineSelectIndexAtom = atom(0);

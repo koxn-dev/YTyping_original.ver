@@ -260,9 +260,7 @@ const processIncompleteLineEnd = ({
     updateTypingTime({ constantLineTime });
   }
 
-  if (hasLineResultImproved(count)) {
-    saveLineResult(count, constantLineTime);
-  }
+  saveLineResult(count, constantLineTime, hasLineResultImproved(count));
 
   switch (scene) {
     case "play":

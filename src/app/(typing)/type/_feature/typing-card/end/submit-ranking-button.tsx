@@ -2,7 +2,10 @@
 import { useTranslations } from "next-intl";
 
 import { type BuiltMap, getBuiltMap } from "@/app/(typing)/type/_feature/atoms/built-map";
-import { getLineResults } from "@/app/(typing)/type/_feature/atoms/line-results";
+import {
+  getAttemptLineResults,
+  getLineResults,
+} from "@/app/(typing)/type/_feature/atoms/line-results";
 import { getORPCErrorCode } from "@/orpc/error";
 import { Button } from "@/ui/button";
 import { confirmDialog } from "@/ui/confirm-dialog";
@@ -55,14 +58,16 @@ export const RegisterRankingButton = ({ isScoreUpdated, disabled, onSuccess }: R
     if (isConfirmed) {
       const typingSubStatus = getTypingSubstatus();
       const lineResults = getLineResults();
+      const runLineResults = getAttemptLineResults();
       const typingStatus = getTypingStatus();
       const typingOptions = getTypingOptions();
 
       registerRanking.mutate({
         mapId,
         mapUpdatedAt: builtMap.updatedAt,
-        status: buildResultData(typingSubStatus, lineResults, typingStatus, builtMap, typingOptions),
+        status: buildResultData(typingSubStatus, runLineResults, typingStatus, builtMap, typingOptions),
         lineResults,
+        runLineResults,
       });
     }
   };
@@ -83,7 +88,7 @@ export const RegisterRankingButton = ({ isScoreUpdated, disabled, onSuccess }: R
 
 const buildResultData = (
   typingSubStatus: TypingSubstatus,
-  lineResults: TypingLineResult[],
+  runLineResults: TypingLineResult[],
   typingStatus: TypingStatus,
   builtMap: BuiltMap,
   typingOptions: TypingOptions,
@@ -101,8 +106,8 @@ const buildResultData = (
     numType,
     maxCombo,
   } = typingSubStatus;
-  const totalLatency = getTotalLatency(lineResults);
-  const minPlaySpeed = Math.min(...lineResults.flatMap(({ status }) => (status?.typingTime ? [status.speed] : [])));
+  const totalLatency = getTotalLatency(runLineResults);
+  const minPlaySpeed = Math.min(...runLineResults.flatMap(({ status }) => (status?.typingTime ? [status.speed] : [])));
   const rkpmTime = totalTypeTime - totalLatency;
 
   return {
