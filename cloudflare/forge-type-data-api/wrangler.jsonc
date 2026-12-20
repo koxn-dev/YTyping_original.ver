@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "forge-type-data-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "forge-type-db",
+      "database_id": "4a85e8de-fa14-4fd5-872e-7afa37d4c371",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1
+  }
+}

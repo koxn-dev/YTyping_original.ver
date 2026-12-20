@@ -1,4 +1,5 @@
 import { eachDayOfInterval } from "date-fns";
+import { mirrorForgeTypeImeStats, mirrorForgeTypeMapCompletion, mirrorForgeTypeTypingStats } from "@/server/api/lib/forge-type-d1";
 import { count, eq, sql } from "drizzle-orm";
 import z from "zod";
 import {
@@ -156,6 +157,8 @@ export const userStatsRouter = {
           target: [userMapCompletionPlayCounts.userId, userMapCompletionPlayCounts.mapId],
           set: { count: sql`${userMapCompletionPlayCounts.count} + 1` },
         });
+
+      await mirrorForgeTypeMapCompletion({ userId: session.user.id, mapId });
     }),
 
   incrementPlayCountStats: publicProcedure
@@ -214,6 +217,13 @@ export const userStatsRouter = {
           target: [userDailyTypeCounts.userId, userDailyTypeCounts.date],
           set: { imeTypeCount: sql`${userDailyTypeCounts.imeTypeCount} + ${input.imeTypeCount}` },
         });
+
+      await mirrorForgeTypeImeStats({
+        userId: session.user.id,
+        date,
+        imeTypeCount: input.imeTypeCount,
+        typingTime: input.typingTime,
+      });
     }),
 
   incrementTypingStats: protectedProcedure
@@ -276,6 +286,20 @@ export const userStatsRouter = {
             otherTypeCount: sql`${userDailyTypeCounts.otherTypeCount} + ${input.spaceType + input.numType + input.symbolType}`,
           },
         });
+
+      await mirrorForgeTypeTypingStats({
+        userId: session.user.id,
+        date,
+        romaType: input.romaType,
+        kanaType: input.kanaType,
+        flickType: input.flickType,
+        englishType: input.englishType,
+        spaceType: input.spaceType,
+        symbolType: input.symbolType,
+        numType: input.numType,
+        typingTime: input.typingTime,
+        maxCombo: input.maxCombo,
+      });
     }),
 };
 

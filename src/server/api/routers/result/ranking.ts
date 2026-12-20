@@ -4,6 +4,7 @@ import { alias, type SelectedFields } from "drizzle-orm/pg-core";
 import { ENV } from "varlock/env";
 import z from "zod/v4";
 import { uploadPublicFile } from "@/server/api/lib/storage";
+import { mirrorForgeTypeBestScore } from "@/server/api/lib/forge-type-d1";
 import type { TXType } from "@/server/drizzle/client";
 import {
   maps,
@@ -191,6 +192,32 @@ export const resultRankingRouter = {
       key: `result-json/${result.id}.json.gz`,
       body: compressed,
       contentType: "application/gzip",
+    });
+
+    const inputMode =
+      status.romaType > 0 && status.kanaType > 0
+        ? "romakana"
+        : status.kanaType > 0
+          ? "kana"
+          : status.romaType > 0
+            ? "roma"
+            : status.englishType > 0
+              ? "english"
+              : "other";
+
+    await mirrorForgeTypeBestScore({
+      userId,
+      mapId,
+      sourceResultId: result.id,
+      score: statusWithPp.score,
+      pp: statusWithPp.pp,
+      kpm: statusWithPp.kpm,
+      rkpm: statusWithPp.rkpm,
+      maxCombo: statusWithPp.maxCombo,
+      missCount: statusWithPp.miss,
+      lostCount: statusWithPp.lost,
+      clearRate: statusWithPp.clearRate,
+      inputMode,
     });
 
     return result;
