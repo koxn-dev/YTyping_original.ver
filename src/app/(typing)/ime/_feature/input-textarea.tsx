@@ -196,6 +196,7 @@ const textareaPlaceholder = ({
 
 const useTypingTimeTimer = () => {
   const tickerRef = useRef<Ticker | null>(null);
+  const tickerCallbackRef = useRef<((delta: number) => void) | null>(null);
   const elapsedRef = useRef(0);
   const tickStartRef = useRef(0);
 
@@ -210,6 +211,7 @@ const useTypingTimeTimer = () => {
   const startTicker = () => {
     if (!tickerRef.current) {
       tickerRef.current = new Ticker();
+      tickerCallbackRef.current = onTick;
       tickerRef.current.add(onTick);
       tickerRef.current.maxFPS = 60;
       tickerRef.current.minFPS = 60;
@@ -232,7 +234,9 @@ const useTypingTimeTimer = () => {
       if (!ticker) return;
 
       ticker.stop();
-      ticker.remove(onTick);
+      const tickerCallback = tickerCallbackRef.current;
+      if (tickerCallback) ticker.remove(tickerCallback);
+      tickerCallbackRef.current = null;
       if (elapsedRef.current > 0) {
         updateTypingTimeStats((prev) => prev + elapsedRef.current);
         elapsedRef.current = 0;
