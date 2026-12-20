@@ -1,6 +1,5 @@
 import { Header } from "@/app/_layout/header/header";
 import "@/theme/globals.css";
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Noto_Sans_JP } from "next/font/google";
 import { headers } from "next/headers";
@@ -67,7 +66,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                         <Header className="fixed z-50 h-10 w-screen" session={session} />
                         <main className="min-h-screen pt-12 pb-6 md:pt-14" id="main_content">
                           {children}
-                          <Analytics />
                         </main>
                         <PreviewYouTubePlayer />
                       </LinkProgressProvider>

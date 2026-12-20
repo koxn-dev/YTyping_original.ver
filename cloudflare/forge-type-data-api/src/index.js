@@ -44,37 +44,48 @@ const parseBody = async (request) => {
 
 const updateTypingStats = async (db, data) => {
   const fields = [
-    "userId", "romaType", "kanaType", "flickType", "englishType",
-    "spaceType", "symbolType", "numType", "typingTime", "maxCombo",
+    "userId",
+    "romaType",
+    "kanaType",
+    "flickType",
+    "englishType",
+    "spaceType",
+    "symbolType",
+    "numType",
+    "typingTime",
+    "maxCombo",
   ];
   if (!isSafeInteger(data.userId, 1) || !isDateKey(data.date)) return false;
   if (!fields.slice(1, 8).every((key) => isSafeInteger(data[key]))) return false;
   if (!isFiniteNumber(data.typingTime) || !isSafeInteger(data.maxCombo)) return false;
 
-  await db.prepare(
-    "INSERT INTO forge_type_daily_activity " +
-    "(user_id, date, roma_type_count, kana_type_count, flick_type_count, english_type_count, other_type_count, total_typing_time, max_combo) " +
-    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) " +
-    "ON CONFLICT(user_id, date) DO UPDATE SET " +
-    "roma_type_count = roma_type_count + excluded.roma_type_count, " +
-    "kana_type_count = kana_type_count + excluded.kana_type_count, " +
-    "flick_type_count = flick_type_count + excluded.flick_type_count, " +
-    "english_type_count = english_type_count + excluded.english_type_count, " +
-    "other_type_count = other_type_count + excluded.other_type_count, " +
-    "total_typing_time = total_typing_time + excluded.total_typing_time, " +
-    "max_combo = MAX(max_combo, excluded.max_combo), " +
-    "updated_at = CURRENT_TIMESTAMP"
-  ).bind(
-    data.userId,
-    data.date,
-    data.romaType,
-    data.kanaType,
-    data.flickType,
-    data.englishType,
-    data.spaceType + data.symbolType + data.numType,
-    data.typingTime,
-    data.maxCombo
-  ).run();
+  await db
+    .prepare(
+      "INSERT INTO forge_type_daily_activity " +
+        "(user_id, date, roma_type_count, kana_type_count, flick_type_count, english_type_count, other_type_count, total_typing_time, max_combo) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+        "ON CONFLICT(user_id, date) DO UPDATE SET " +
+        "roma_type_count = roma_type_count + excluded.roma_type_count, " +
+        "kana_type_count = kana_type_count + excluded.kana_type_count, " +
+        "flick_type_count = flick_type_count + excluded.flick_type_count, " +
+        "english_type_count = english_type_count + excluded.english_type_count, " +
+        "other_type_count = other_type_count + excluded.other_type_count, " +
+        "total_typing_time = total_typing_time + excluded.total_typing_time, " +
+        "max_combo = MAX(max_combo, excluded.max_combo), " +
+        "updated_at = CURRENT_TIMESTAMP",
+    )
+    .bind(
+      data.userId,
+      data.date,
+      data.romaType,
+      data.kanaType,
+      data.flickType,
+      data.englishType,
+      data.spaceType + data.symbolType + data.numType,
+      data.typingTime,
+      data.maxCombo,
+    )
+    .run();
   return true;
 };
 
@@ -82,53 +93,74 @@ const updateImeStats = async (db, data) => {
   if (!isSafeInteger(data.userId, 1) || !isDateKey(data.date)) return false;
   if (!isSafeInteger(data.imeTypeCount) || !isFiniteNumber(data.typingTime)) return false;
 
-  await db.prepare(
-    "INSERT INTO forge_type_daily_activity (user_id, date, ime_type_count, total_typing_time) " +
-    "VALUES (?, ?, ?, ?) " +
-    "ON CONFLICT(user_id, date) DO UPDATE SET " +
-    "ime_type_count = ime_type_count + excluded.ime_type_count, " +
-    "total_typing_time = total_typing_time + excluded.total_typing_time, " +
-    "updated_at = CURRENT_TIMESTAMP"
-  ).bind(data.userId, data.date, data.imeTypeCount, data.typingTime).run();
+  await db
+    .prepare(
+      "INSERT INTO forge_type_daily_activity (user_id, date, ime_type_count, total_typing_time) " +
+        "VALUES (?, ?, ?, ?) " +
+        "ON CONFLICT(user_id, date) DO UPDATE SET " +
+        "ime_type_count = ime_type_count + excluded.ime_type_count, " +
+        "total_typing_time = total_typing_time + excluded.total_typing_time, " +
+        "updated_at = CURRENT_TIMESTAMP",
+    )
+    .bind(data.userId, data.date, data.imeTypeCount, data.typingTime)
+    .run();
   return true;
 };
 
 const updateMapCompletion = async (db, data) => {
   if (!isSafeInteger(data.userId, 1) || !isSafeInteger(data.mapId, 1)) return false;
 
-  await db.prepare(
-    "INSERT INTO forge_type_map_play_counts (user_id, map_id, completed_count) VALUES (?, ?, 1) " +
-    "ON CONFLICT(user_id, map_id) DO UPDATE SET " +
-    "completed_count = completed_count + 1, updated_at = CURRENT_TIMESTAMP"
-  ).bind(data.userId, data.mapId).run();
+  await db
+    .prepare(
+      "INSERT INTO forge_type_map_play_counts (user_id, map_id, completed_count) VALUES (?, ?, 1) " +
+        "ON CONFLICT(user_id, map_id) DO UPDATE SET " +
+        "completed_count = completed_count + 1, updated_at = CURRENT_TIMESTAMP",
+    )
+    .bind(data.userId, data.mapId)
+    .run();
   return true;
 };
 
 const updateBestScore = async (db, data) => {
-  if (!isSafeInteger(data.userId, 1) || !isSafeInteger(data.mapId, 1) || !isSafeInteger(data.sourceResultId, 1)) return false;
-  if (!isSafeInteger(data.score) || !isFiniteNumber(data.pp) || !isSafeInteger(data.kpm) || !isSafeInteger(data.rkpm)) return false;
+  if (!isSafeInteger(data.userId, 1) || !isSafeInteger(data.mapId, 1) || !isSafeInteger(data.sourceResultId, 1))
+    return false;
+  if (!isSafeInteger(data.score) || !isFiniteNumber(data.pp) || !isSafeInteger(data.kpm) || !isSafeInteger(data.rkpm))
+    return false;
   if (!isSafeInteger(data.maxCombo) || !isSafeInteger(data.missCount) || !isSafeInteger(data.lostCount)) return false;
   if (!isFiniteNumber(data.clearRate, 0, 100)) return false;
   if (!["roma", "kana", "romakana", "english", "other"].includes(data.inputMode)) return false;
 
-  await db.prepare(
-    "INSERT INTO forge_type_best_scores " +
-    "(user_id, map_id, source_result_id, score, pp, kpm, rkpm, max_combo, miss_count, lost_count, clear_rate, input_mode) " +
-    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
-    "ON CONFLICT(user_id, map_id) DO UPDATE SET " +
-    "source_result_id = excluded.source_result_id, score = excluded.score, pp = excluded.pp, " +
-    "kpm = excluded.kpm, rkpm = excluded.rkpm, max_combo = excluded.max_combo, " +
-    "miss_count = excluded.miss_count, lost_count = excluded.lost_count, " +
-    "clear_rate = excluded.clear_rate, input_mode = excluded.input_mode, updated_at = CURRENT_TIMESTAMP " +
-    "WHERE excluded.score >= forge_type_best_scores.score"
-  ).bind(
-    data.userId, data.mapId, data.sourceResultId, data.score, data.pp,
-    data.kpm, data.rkpm, data.maxCombo, data.missCount, data.lostCount,
-    data.clearRate, data.inputMode
-  ).run();
+  await db
+    .prepare(
+      "INSERT INTO forge_type_best_scores " +
+        "(user_id, map_id, source_result_id, score, pp, kpm, rkpm, max_combo, miss_count, lost_count, clear_rate, input_mode) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+        "ON CONFLICT(user_id, map_id) DO UPDATE SET " +
+        "source_result_id = excluded.source_result_id, score = excluded.score, pp = excluded.pp, " +
+        "kpm = excluded.kpm, rkpm = excluded.rkpm, max_combo = excluded.max_combo, " +
+        "miss_count = excluded.miss_count, lost_count = excluded.lost_count, " +
+        "clear_rate = excluded.clear_rate, input_mode = excluded.input_mode, updated_at = CURRENT_TIMESTAMP " +
+        "WHERE excluded.score >= forge_type_best_scores.score",
+    )
+    .bind(
+      data.userId,
+      data.mapId,
+      data.sourceResultId,
+      data.score,
+      data.pp,
+      data.kpm,
+      data.rkpm,
+      data.maxCombo,
+      data.missCount,
+      data.lostCount,
+      data.clearRate,
+      data.inputMode,
+    )
+    .run();
   return true;
 };
 
+// biome-ignore lint/style/noDefaultExport: Cloudflare requires a default Worker export
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
