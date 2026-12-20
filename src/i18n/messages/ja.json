@@ -433,6 +433,8 @@
       "modeFlick": "フリック入力",
       "loadingResult": "リザルトデータを読込中...",
       "practiceStart": "練習モードで開始",
+      "configTitle": "プレイ設定",
+      "startSession": "プレイ開始",
       "start": "Enterキー / 動画をクリックして開始",
       "speedHint": "1.00倍速未満の場合は練習モードになります。",
       "speed": "倍速",

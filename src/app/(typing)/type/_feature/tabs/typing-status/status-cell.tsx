@@ -77,7 +77,7 @@ export const StatusCell = ({ label }: StatusCellProps) => {
         {label === "point" ? (
           <>
             <uncontrolled.span atomStore={store}>{typingStatusViewAtoms.point}</uncontrolled.span>
-            <uncontrolled.small className="ml-1 text-xs font-semibold text-success" atomStore={store}>
+            <uncontrolled.small className="ml-1 text-2xl font-semibold text-success md:text-xs" atomStore={store}>
               {typingStatusViewAtoms.timeBonus}
             </uncontrolled.small>
           </>

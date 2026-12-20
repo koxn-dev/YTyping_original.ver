@@ -37,7 +37,7 @@ export const EndButtonContainer = ({ bestScore, status }: EndButtonContainerProp
         <EndResultLineSheet
           trigger={
             <Button size="4xl" variant="outline" className="h-40 w-full gap-2 border-primary/35 px-5 text-4xl md:h-12 md:w-auto md:min-w-44 md:text-sm">
-              <ChartNoAxesColumn className="size-4" aria-hidden="true" />
+              <BarChart3 className="size-8 md:size-4" aria-hidden="true" />
               {t("detail")}
             </Button>
           }
@@ -120,7 +120,7 @@ const RetryButton = ({ showAlert }: RetryButtonProps) => {
       className="h-32 w-full gap-2 px-4 text-3xl md:h-10 md:w-auto md:text-sm"
       onClick={handleRetry}
     >
-      <RotateCcw className="size-4" aria-hidden="true" />
+      <RotateCcw className="size-8 md:size-4" aria-hidden="true" />
       {buttonTextMap[scene] ?? t("againPlay")}
       <kbd className="ml-1 hidden rounded border border-border/70 px-1 py-0.5 font-mono text-[9px] text-muted-foreground sm:inline">
         F4
@@ -165,7 +165,7 @@ const ModeChangeButton = ({ showAlert }: ModeChangeButtonProps) => {
       className="h-32 w-full gap-2 px-4 text-3xl text-muted-foreground hover:text-foreground md:h-10 md:w-auto md:text-sm"
       onClick={handleModeChange}
     >
-      <SlidersHorizontal className="size-4" aria-hidden="true" />
+      <SlidersHorizontal className="size-8 md:size-4" aria-hidden="true" />
       {scene === "play_end" ? t("toPractice") : t("toPlay")}
       <kbd className="ml-1 hidden rounded border border-border/70 px-1 py-0.5 font-mono text-[9px] text-muted-foreground sm:inline">
         F7

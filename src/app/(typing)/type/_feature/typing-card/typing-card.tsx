@@ -121,15 +121,15 @@ const GameCardHeader = ({ className }: { className?: string }) => {
             <Combo />
           </span>
         </div>
-        <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/45 px-3 py-2">
-          <span className="text-lg font-semibold tracking-[0.14em] text-muted-foreground md:text-[9px]">KPM</span>
+        <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/45 px-3 py-4 md:py-2">
+          <span className="text-3xl font-semibold tracking-[0.14em] text-muted-foreground md:text-[9px]">KPM</span>
           <span className="text-5xl font-bold tabular-nums text-primary-light md:text-2xl">
             <LineKpm />
           </span>
         </div>
-        <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/45 px-3 py-2">
+        <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/45 px-3 py-4 md:py-2">
           <span className="text-3xl font-semibold tracking-[0.12em] text-muted-foreground md:text-[9px]">{t("remain")}</span>
-          <span className="whitespace-nowrap text-xl font-bold tabular-nums text-foreground md:text-2xl">
+          <span className="whitespace-nowrap text-5xl font-bold tabular-nums text-foreground md:text-2xl">
             <LineRemainTime className="mr-1" />
             <span className="text-2xl font-semibold text-muted-foreground md:text-[10px]">{t("seconds")}</span>
           </span>
