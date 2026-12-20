@@ -92,3 +92,8 @@ GitHub Actionsでも同じ4工程のうち、Biome・型チェック・Workers b
 - [ ] ログイン・セッション維持・譜面取得・ランキング登録・ファイルアップロードを確認
 - [ ] PostgreSQL接続をHyperdriveへ移行して負荷と接続数を確認
 - [ ] 問題がなければ本番ブランチをWorkers Buildsに接続して公開
+
+
+## CI
+
+GitHub ActionsのCloudflare Workers CIでは、Biome検査、TypeScript型チェック、OpenNext Workerビルド、Wranglerのdry-runを実行する。CIには本番資格情報を渡さず、専用のプレースホルダー環境変数を使用する。
