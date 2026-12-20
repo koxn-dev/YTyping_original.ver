@@ -16,10 +16,10 @@ export const SiteLogo = () => {
           window.scrollTo({ top: 0, behavior: "instant" });
         }
       }}
-      className="h-9 px-2 font-bold text-2xl text-header-foreground transition-colors duration-200 hover:bg-secondary/30"
+      className="group flex h-9 items-center gap-2 px-2 font-bold tracking-[0.12em] text-header-foreground transition-colors duration-200 hover:bg-secondary/30"
     >
-      <span>Y</span>
-      <span>Typing</span>
+      <span className="flex size-6 items-center justify-center border border-[#ff963f] bg-[#ff963f]/10 text-xs font-black text-[#ff963f]">F</span>
+      <span className="text-[15px] font-black">FORGE<span className="text-[#ff963f]"> TYPE</span></span>
     </Link>
   );
 };
