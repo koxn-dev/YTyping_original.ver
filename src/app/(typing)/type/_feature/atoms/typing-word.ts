@@ -7,7 +7,7 @@ import {
   replaceAllSpaceWithThreePerEmSpace,
   type TypingWord,
 } from "lyrics-typing-engine";
-import { type FlickMode, getFlickModeForChar } from "@/ui/flick-keyboard";
+import { getFlickModeForChar, type FlickMode } from "@/ui/flick-keyboard-mode";
 import { requestDebouncedAnimationFrame } from "@/utils/debounced-animation-frame";
 import { getTypingOptions } from "../tabs/setting/popover";
 import { getLineCount } from "../typing-card/playing/playing-scene";

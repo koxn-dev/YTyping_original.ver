@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { buildTypingMap } from "lyrics-typing-engine";
 import { useTheme } from "next-themes";
@@ -17,7 +18,10 @@ import {
 } from "@/shared/map/built-map-helper";
 import { getReadyInputMode } from "@/store/ready-input-mode";
 import { THEME_LIST } from "@/theme/const";
-import { FlickKeyboard } from "@/ui/flick-keyboard";
+const FlickKeyboard = dynamic(
+  () => import("@/ui/flick-keyboard").then((module) => module.FlickKeyboard),
+  { ssr: false },
+);
 import { useBreakPoint } from "@/utils/hooks/use-break-point";
 import { setBuiltMap } from "./atoms/built-map";
 import { setInitialLineResults, setSelectLineIndex } from "./atoms/line-results";
