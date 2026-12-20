@@ -5,11 +5,7 @@ import { useState } from "react";
 import { FaPause, FaPlay } from "react-icons/fa";
 import { useIsPreviewEnabled } from "@/app/_layout/preview-youtube";
 import type { MapListItem } from "@/server/api/routers/map";
-import {
-  resetPreviewVideoInfo,
-  setPreviewVideoInfo,
-  usePreviewVideoInfo,
-} from "@/store/preview-yt-player";
+import { resetPreviewVideoInfo, setPreviewVideoInfo, usePreviewVideoInfo } from "@/store/preview-yt-player";
 import { ThumbnailImage, thumbnailImageVariants } from "@/ui/image";
 import { TooltipWrapper } from "@/ui/tooltip";
 import { cn } from "@/utils/cn";

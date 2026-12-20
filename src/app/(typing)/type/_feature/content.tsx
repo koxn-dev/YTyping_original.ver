@@ -1,7 +1,7 @@
 "use client";
-import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { buildTypingMap } from "lyrics-typing-engine";
+import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
@@ -42,10 +42,9 @@ import { TypingCard, useIsFlickPlaying, useSceneGroupState } from "./typing-card
 import { useWindowScale } from "./utils/use-window-scale";
 import { YouTubePlayer } from "./youtube/youtube-player";
 
-const FlickKeyboard = dynamic(
-  () => import("@/ui/flick-keyboard").then((module) => module.FlickKeyboard),
-  { ssr: false },
-);
+const FlickKeyboard = dynamic(() => import("@/ui/flick-keyboard").then((module) => module.FlickKeyboard), {
+  ssr: false,
+});
 
 interface ContentProps {
   videoId: string;

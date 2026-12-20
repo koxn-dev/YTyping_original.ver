@@ -3,7 +3,7 @@
 import { cva } from "class-variance-authority";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
-import { getFlickModeForChar, type FlickMode } from "./flick-keyboard-mode";
+import type { FlickMode } from "./flick-keyboard-mode";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
