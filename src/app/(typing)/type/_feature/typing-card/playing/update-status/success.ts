@@ -109,7 +109,8 @@ export const updateSuccessSubstatus = ({
   }
 
   // 6. 統計情報の詳細更新（Replay以外）
-  if (scene !== "replay" && chunkType) {
+  // chunkTypeがundefinedの成功入力も、サーバー検証用ログには必ず残す。
+  if (scene !== "replay") {
     const currentTypes = diffLineSubstatus.types ?? currentLineSubstatus.types;
     diffLineSubstatus.types = [
       ...currentTypes,

@@ -115,7 +115,12 @@ const replayLine = ({
   if (line.notes.roma <= 0) {
     const hasCapturedState = types.length > 0 || status.typingTime > 0 || status.combo > 0;
     if (types.some((event) => typeof event.char === "string")) return { ...counts, valid: false };
-    if (hasCapturedState && status.combo !== startingCombo) return { ...counts, valid: false };
+    if (
+      hasCapturedState &&
+      (status.combo !== startingCombo || Math.abs(status.typingTime - priorTotalTypeTime) > 0.001)
+    ) {
+      return { ...counts, valid: false };
+    }
     return counts;
   }
 
@@ -126,6 +131,8 @@ const replayLine = ({
       (status.missCount ?? 0) === 0 &&
       (status.point ?? 0) === 0 &&
       (status.timeBonus ?? 0) === 0 &&
+      status.combo === 0 &&
+      status.typingTime === 0 &&
       status.lostWord === null;
     return isUntouched ? counts : { ...counts, valid: false };
   }
@@ -322,6 +329,7 @@ export const verifyTypingRunIntegrity = ({
     const { status, types } = lineResult;
     if (
       !ALLOWED_PLAY_SPEEDS.has(status.speed) ||
+      status.speed < 1 ||
       !Number.isFinite(status.typingTime) ||
       status.typingTime < 0 ||
       !Number.isSafeInteger(status.combo) ||
