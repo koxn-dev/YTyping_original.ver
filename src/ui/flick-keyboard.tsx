@@ -999,5 +999,5 @@ function FlickKeyboard({
   );
 }
 
-export type { FlickEvent, FlickMode };
-export { applyMod, dirOf, FLICK_KEYS, FlickKeyboard, getFlickModeForChar, MOD_CYCLE };
+export type { FlickEvent };
+export { applyMod, dirOf, FLICK_KEYS, FlickKeyboard, MOD_CYCLE };

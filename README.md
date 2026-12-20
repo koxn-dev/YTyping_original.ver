@@ -1,10 +1,10 @@
-# YTyping開発環境セットアップ手順
+# FORGE TYPE — 開発環境セットアップ
 
 ## Node.js v24 (24.x) をインストール
 
 <https://nodejs.org/ja/download/>
 
-Vercelが24.xまでしか選択できないため、Node.js 24系を使用してください（`package.json` の `engines` で固定しています）。
+`package.json` の `engines` で Node.js 24 系に固定しています。
 
 ## pnpm v12をインストール
 
@@ -13,13 +13,13 @@ Vercelが24.xまでしか選択できないため、Node.js 24系を使用して
 ## 任意のフォルダでコマンドラインを開き、リポジトリをクローン
 
 ```bash
-git clone https://github.com/ytyping/ytyping.git
+git clone https://github.com/koxn-dev/YTyping_original.ver.git
 ```
 
 ## リポジトリをクローンしたフォルダに移動
 
 ```bash
-cd ytyping
+cd YTyping_original.ver
 ```
 
 ## 依存関係をインストール
@@ -153,4 +153,22 @@ YTypingの開発環境用ページが表示されます
 
 ```code
 YAHOO_APP_ID=<Client ID>
+```
+
+## Cloudflare Workers への公開
+
+FORGE TYPEはNext.jsのサーバー処理・認証・APIを使用するため、静的サイトではなく **Cloudflare Workers** で実行します。Cloudflare向けのNext.jsアダプターにはOpenNextを使用し、既存のNext.js開発環境は維持します。
+
+セットアップ、必要な環境変数、OAuthコールバックURLは `cloudflare/forge-type-app/README.md` を参照してください。
+
+Workers互換のローカルプレビュー:
+
+```bash
+pnpm workers:preview
+```
+
+Cloudflareへのデプロイ:
+
+```bash
+pnpm workers:deploy
 ```

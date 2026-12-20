@@ -29,3 +29,8 @@
 next-env.d.ts
 # Turborepo
 .turbo
+
+# Cloudflare Workers / OpenNext
+/.open-next/
+/.wrangler/
+/cloudflare-env.d.ts
