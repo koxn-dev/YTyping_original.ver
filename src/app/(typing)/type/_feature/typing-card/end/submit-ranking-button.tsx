@@ -1,4 +1,5 @@
 "use client";
+import { Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { type BuiltMap, getBuiltMap } from "@/app/(typing)/type/_feature/atoms/built-map";
@@ -75,12 +76,13 @@ export const RegisterRankingButton = ({ isScoreUpdated, disabled, onSuccess }: R
   return (
     <Button
       size="4xl"
-      variant="primary-hover-light"
-      className="max-sm:h-40 max-sm:w-xl max-sm:text-5xl"
+      variant="default"
+      className="h-40 w-full gap-2 px-5 text-4xl font-bold shadow-md shadow-primary/15 md:h-12 md:w-auto md:min-w-48 md:text-sm"
       disabled={disabled}
       loading={registerRanking.isPending}
       onClick={handleClick}
     >
+      <Trophy className="size-8 md:size-4" aria-hidden="true" />
       {disabled ? t("registerDone") : t("register")}
     </Button>
   );

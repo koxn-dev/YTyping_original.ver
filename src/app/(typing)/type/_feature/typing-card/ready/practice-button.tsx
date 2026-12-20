@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Play } from "lucide-react";
+import { Dumbbell } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getBuiltMap, useBuiltMapState } from "@/app/(typing)/type/_feature/atoms/built-map";
 import { playYTPlayer, primeYTPlayerForMobilePlayback } from "@/app/(typing)/type/_feature/atoms/youtube-player";
@@ -49,8 +49,14 @@ export const ReadyPracticeButton = () => {
   };
 
   return (
-    <Button variant="default" className="h-auto min-h-14 w-full gap-2 px-6 py-3 text-base font-bold shadow-md shadow-primary/15 transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-44" onClick={handleClick}>
-      <Play className="size-4 fill-current" aria-hidden="true" />
+    <Button
+      size="4xl"
+      variant="outline"
+      className="h-40 w-full gap-2 px-5 text-4xl font-semibold md:h-12 md:text-sm"
+      disabled={!map}
+      onClick={handleClick}
+    >
+      <Dumbbell className="size-8 md:size-4" aria-hidden="true" />
       {t("practiceStart")}
     </Button>
   );

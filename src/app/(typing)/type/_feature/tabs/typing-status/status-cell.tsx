@@ -58,26 +58,38 @@ export const StatusCell = ({ label }: StatusCellProps) => {
   const atom = typingStatusViewAtoms[label];
 
   return (
-    <div id={label} className={cn("w-full", label === "score" || label === "point" ? "w-64 md:w-36" : "w-28 md:w-20")}>
+    <div
+      id={label}
+      className={cn(
+        "group min-w-0 rounded-lg border border-border/60 bg-background/45 px-2 py-4 transition-colors md:px-3 md:py-3",
+        (label === "score" || label === "kpm") && "border-primary/25 bg-primary/[0.045]",
+      )}
+    >
       <div
         className={cn(
-          "status-label mb-0.5 text-muted-foreground capitalize md:text-[60%]",
-          label === "kpm" && "tracking-[0.2em]",
+          "status-label mb-1 truncate font-mono text-3xl font-semibold tracking-[0.14em] text-muted-foreground md:text-[10px]",
+          label === "kpm" && "text-primary-light",
         )}
       >
         {label}
       </div>
-      <div className={cn("value text-6xl md:text-[2.2rem]")}>
+      <div className="value min-w-0 truncate text-5xl font-bold tabular-nums text-foreground md:text-3xl">
         {label === "point" ? (
           <>
             <uncontrolled.span atomStore={store}>{typingStatusViewAtoms.point}</uncontrolled.span>
-            <uncontrolled.small atomStore={store}>{typingStatusViewAtoms.timeBonus}</uncontrolled.small>
+            <uncontrolled.small className="ml-1 text-xs font-semibold text-success" atomStore={store}>
+              {typingStatusViewAtoms.timeBonus}
+            </uncontrolled.small>
           </>
         ) : (
           <uncontrolled.span atomStore={store}>{atom}</uncontrolled.span>
         )}
       </div>
-      <div id="status_underline" className="h-0.5 w-full shrink-0 bg-card-foreground" aria-hidden={true} />
+      <div
+        id="status_underline"
+        className="mt-2 h-0.5 w-full shrink-0 bg-gradient-to-r from-primary/65 via-border/50 to-transparent"
+        aria-hidden={true}
+      />
     </div>
   );
 };

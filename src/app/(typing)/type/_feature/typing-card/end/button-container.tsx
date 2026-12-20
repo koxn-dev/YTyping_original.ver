@@ -1,3 +1,4 @@
+import { BarChart3, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
@@ -24,8 +25,8 @@ export const EndButtonContainer = ({ bestScore, status }: EndButtonContainerProp
   const isRankingRegistration = canRankingRegistration({ session, status, bestScore, scene, minMediaSpeed });
 
   return (
-    <>
-      <div className="flex items-center justify-around" id="end_main_buttons">
+    <div className="mt-5 flex flex-col gap-3 border-t border-border/60 pt-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
         {isRankingRegistration && (
           <RegisterRankingButton
             isScoreUpdated={bestScore === null ? status.score > 0 : status.score >= bestScore}
@@ -35,24 +36,24 @@ export const EndButtonContainer = ({ bestScore, status }: EndButtonContainerProp
         )}
         <EndResultLineSheet
           trigger={
-            <Button size="4xl" variant="primary-hover-light" className="max-sm:h-40 max-sm:w-xl max-sm:text-5xl">
+            <Button size="4xl" variant="outline" className="h-40 w-full gap-2 border-primary/35 px-5 text-4xl md:h-12 md:w-auto md:min-w-44 md:text-sm">
+              <ChartNoAxesColumn className="size-4" aria-hidden="true" />
               {t("detail")}
             </Button>
           }
         />
       </div>
-      <div className="mx-12 flex items-center justify-end gap-14" id="end_sub_buttons">
+      <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
         <ModeChangeButton showAlert={isRankingRegistration && !isSubmitRankingButtonDisabled} />
         <RetryButton showAlert={isRankingRegistration && !isSubmitRankingButtonDisabled} />
       </div>
-    </>
+    </div>
   );
 };
 
 const canRankingRegistration = ({
   session,
   status,
-
   bestScore,
   scene,
   minMediaSpeed,
@@ -114,11 +115,16 @@ const RetryButton = ({ showAlert }: RetryButtonProps) => {
   return (
     <Button
       ref={buttonRef}
+      size="4xl"
       variant="outline"
-      className="h-auto px-20 py-6 text-2xl max-sm:h-32 max-sm:w-md max-sm:text-5xl"
+      className="h-32 w-full gap-2 px-4 text-3xl md:h-10 md:w-auto md:text-sm"
       onClick={handleRetry}
     >
+      <RotateCcw className="size-4" aria-hidden="true" />
       {buttonTextMap[scene] ?? t("againPlay")}
+      <kbd className="ml-1 hidden rounded border border-border/70 px-1 py-0.5 font-mono text-[9px] text-muted-foreground sm:inline">
+        F4
+      </kbd>
     </Button>
   );
 };
@@ -154,11 +160,16 @@ const ModeChangeButton = ({ showAlert }: ModeChangeButtonProps) => {
   return (
     <Button
       ref={buttonRef}
-      variant="outline"
-      className="h-auto px-20 py-6 text-2xl max-sm:h-32 max-sm:w-md max-sm:text-5xl"
+      size="4xl"
+      variant="ghost"
+      className="h-32 w-full gap-2 px-4 text-3xl text-muted-foreground hover:text-foreground md:h-10 md:w-auto md:text-sm"
       onClick={handleModeChange}
     >
+      <SlidersHorizontal className="size-4" aria-hidden="true" />
       {scene === "play_end" ? t("toPractice") : t("toPlay")}
+      <kbd className="ml-1 hidden rounded border border-border/70 px-1 py-0.5 font-mono text-[9px] text-muted-foreground sm:inline">
+        F7
+      </kbd>
     </Button>
   );
 };
