@@ -3,13 +3,13 @@ import type { MetadataRoute } from "next";
 // biome-ignore lint/style/noDefaultExport: Required by Next.js route handler conventions.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "YTyping",
-    short_name: "YTyping",
-    description: "Lyrics Typing Game",
+    name: "FORGE TYPE",
+    short_name: "FORGE",
+    description: "Industrial typing system",
     start_url: "/",
     display: "standalone",
-    background_color: "#1f2427",
-    theme_color: "#3b5a7d",
+    background_color: "#151b1e",
+    theme_color: "#ff963f",
     icons: [
       {
         src: "/images/logo-192x192.png",
