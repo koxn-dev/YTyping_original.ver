@@ -173,7 +173,6 @@ export const resultRankingRouter = {
     const verified = runValidation.metrics;
     const isStatusConsistent =
       status.score === verified.score &&
-      status.type === verified.type &&
       status.miss === verified.miss &&
       status.lost === verified.lost &&
       status.maxCombo === verified.maxCombo &&
@@ -204,7 +203,6 @@ export const resultRankingRouter = {
     const verifiedStatus = {
       ...status,
       score: verified.score,
-      type: verified.type,
       miss: verified.miss,
       lost: verified.lost,
       maxCombo: verified.maxCombo,
