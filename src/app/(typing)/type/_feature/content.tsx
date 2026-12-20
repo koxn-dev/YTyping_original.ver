@@ -18,10 +18,6 @@ import {
 } from "@/shared/map/built-map-helper";
 import { getReadyInputMode } from "@/store/ready-input-mode";
 import { THEME_LIST } from "@/theme/const";
-const FlickKeyboard = dynamic(
-  () => import("@/ui/flick-keyboard").then((module) => module.FlickKeyboard),
-  { ssr: false },
-);
 import { useBreakPoint } from "@/utils/hooks/use-break-point";
 import { setBuiltMap } from "./atoms/built-map";
 import { setInitialLineResults, setSelectLineIndex } from "./atoms/line-results";
@@ -45,6 +41,11 @@ import { FlickTypingWord } from "./typing-card/playing/typing-words";
 import { TypingCard, useIsFlickPlaying, useSceneGroupState } from "./typing-card/typing-card";
 import { useWindowScale } from "./utils/use-window-scale";
 import { YouTubePlayer } from "./youtube/youtube-player";
+
+const FlickKeyboard = dynamic(
+  () => import("@/ui/flick-keyboard").then((module) => module.FlickKeyboard),
+  { ssr: false },
+);
 
 interface ContentProps {
   videoId: string;
