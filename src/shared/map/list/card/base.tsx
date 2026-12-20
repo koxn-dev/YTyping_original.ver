@@ -35,6 +35,7 @@ export const MapCard = ({ map, initialInView = false, imagePriority = false }: M
   return (
     <HoverExtractCard
       variant="map"
+      cardClassName="group/card border border-border/70 bg-card/90 transition-colors duration-200 hover:border-primary/40"
       ref={ref}
       openDelay={50}
       closeDelay={40}

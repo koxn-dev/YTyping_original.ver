@@ -82,10 +82,21 @@ export const TypingCard = ({ className }: { className?: string }) => {
   if (isFlickPlaying) return null;
 
   return (
-    <Card className={cn("typing-card block p-0", className)} id="typing_card">
-      <GameCardHeader className="mx-3 block py-0" />
-      <GameCardContent className={cn("block", sceneGroup === "Playing" ? "pt-0 pr-0 pb-4 pl-12" : "px-12 py-2")} />
-      <GameCardFooter className="mx-3 select-none flex-col py-0" />
+    <Card
+      className={cn(
+        "typing-card block overflow-hidden rounded-xl border border-border/70 bg-card/95 p-0 shadow-xl shadow-black/15 ring-1 ring-white/5",
+        className,
+      )}
+      id="typing_card"
+    >
+      <GameCardHeader className="mx-2 block px-2 py-0 md:mx-3" />
+      <GameCardContent
+        className={cn(
+          "block",
+          sceneGroup === "Playing" ? "pt-0 pr-0 pb-4 pl-12" : "px-4 py-3 md:px-8 md:py-4",
+        )}
+      />
+      <GameCardFooter className="mx-2 flex-col px-2 py-0 md:mx-3" />
     </Card>
   );
 };
@@ -100,20 +111,30 @@ const GameCardHeader = ({ className }: { className?: string }) => {
     <CardHeader className={className}>
       <section
         className={cn(
-          "relative top-card-text mt-3 mr-2 mb-1 ml-1 flex items-center justify-between font-bold font-mono text-5xl md:text-3xl",
+          "relative mt-3 mb-2 grid grid-cols-3 gap-2 font-mono",
           !isPlayed && "invisible",
         )}
       >
-        <Combo />
-        <PlayingNotify />
-        <div className="whitespace-nowrap">
-          <LineKpm />
-          <span className="ml-1 tracking-widest">kpm</span>
-          <span className="mx-3">-</span>
-          {t("remain")}
-          <LineRemainTime className="mr-1" />
-          {t("seconds")}
+        <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/45 px-3 py-4 md:py-2">
+          <span className="text-3xl font-semibold tracking-[0.14em] text-muted-foreground md:text-[9px]">COMBO</span>
+          <span className="text-5xl font-bold tabular-nums text-foreground md:text-2xl">
+            <Combo />
+          </span>
         </div>
+        <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/45 px-3 py-4 md:py-2">
+          <span className="text-3xl font-semibold tracking-[0.14em] text-muted-foreground md:text-[9px]">KPM</span>
+          <span className="text-5xl font-bold tabular-nums text-primary-light md:text-2xl">
+            <LineKpm />
+          </span>
+        </div>
+        <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/45 px-3 py-4 md:py-2">
+          <span className="text-3xl font-semibold tracking-[0.12em] text-muted-foreground md:text-[9px]">{t("remain")}</span>
+          <span className="whitespace-nowrap text-5xl font-bold tabular-nums text-foreground md:text-2xl">
+            <LineRemainTime className="mr-1" />
+            <span className="text-2xl font-semibold text-muted-foreground md:text-[10px]">{t("seconds")}</span>
+          </span>
+        </div>
+        <PlayingNotify />
       </section>
       <LineTimeProgress id="line_progress" />
     </CardHeader>
@@ -162,7 +183,7 @@ const GameCardFooter = ({ className }: { className?: string }) => {
     <CardFooter className={className}>
       <section
         className={cn(
-          "bottom-card-text flex w-full items-center justify-between px-4 pb-1 font-bold text-4xl md:text-xl",
+          "bottom-card-text flex w-full items-center justify-between gap-3 px-2 pb-2 font-mono text-2xl font-semibold tracking-wide text-muted-foreground md:text-xs",
           !isPlayed && "invisible",
         )}
       >

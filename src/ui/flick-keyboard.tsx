@@ -3,33 +3,17 @@
 import { cva } from "class-variance-authority";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/utils/cn";
-import type { FlickMode } from "./flick-keyboard-mode";
+import {
+  getFlickModeForChar,
+  MOD_CYCLE,
+  type FlickEvent,
+  type FlickKey,
+  type FlickMode,
+} from "./flick-keyboard-mode";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
 type CellTheme = "light" | "dark";
-
-interface FlickKey {
-  id: string;
-  c: string;
-  l?: string;
-  u?: string;
-  r?: string;
-  d?: string;
-  face?: string;
-  sub?: string;
-  toggle?: string[];
-  type?: string;
-}
-
-type FlickEvent =
-  | { type: "tap"; key: FlickKey }
-  | { type: "flick"; char: string }
-  | { type: "space" }
-  | { type: "delete" }
-  | { type: "mod" }
-  | { type: "modConfirm" }
-  | { type: "modeSwitch"; to: FlickMode };
 
 interface FlickKeyboardProps {
   keys?: FlickKey[];
@@ -151,53 +135,7 @@ const FLICK_KEYS: FlickKey[] = [
   },
 ];
 
-const MOD_CYCLE: Record<string, string[]> = {
-  あ: ["あ", "ぁ"],
-  い: ["い", "ぃ"],
-  う: ["う", "ぅ", "ゔ"],
-  え: ["え", "ぇ"],
-  お: ["お", "ぉ"],
-  か: ["か", "が"],
-  き: ["き", "ぎ"],
-  く: ["く", "ぐ"],
-  け: ["け", "げ"],
-  こ: ["こ", "ご"],
-  さ: ["さ", "ざ"],
-  し: ["し", "じ"],
-  す: ["す", "ず"],
-  せ: ["せ", "ぜ"],
-  そ: ["そ", "ぞ"],
-  た: ["た", "だ"],
-  ち: ["ち", "ぢ"],
-  つ: ["つ", "っ", "づ"],
-  て: ["て", "で"],
-  と: ["と", "ど"],
-  は: ["は", "ば", "ぱ"],
-  ひ: ["ひ", "び", "ぴ"],
-  ふ: ["ふ", "ぶ", "ぷ"],
-  へ: ["へ", "べ", "ぺ"],
-  ほ: ["ほ", "ぼ", "ぽ"],
-  や: ["や", "ゃ"],
-  ゆ: ["ゆ", "ゅ"],
-  よ: ["よ", "ょ"],
-  わ: ["わ", "ゎ"],
-};
-
-function applyMod(ch: string): string | null {
-  for (const base in MOD_CYCLE) {
-    const arr = MOD_CYCLE[base] as string[];
-    const i = arr.indexOf(ch);
-    if (i !== -1) return arr[(i + 1) % arr.length] ?? null;
-  }
-  return null;
-}
-
-const POPUP_DELAY_MS = 300;
-const QUICK_FLICK_HIDE_DELAY_MS = 50;
-
-function ModLineStartFace() {
-  return (
-    <span className="-mt-1 flex flex-col items-center">
+  <span className="-mt-1 flex flex-col items-center">
       <span className="text-lg leading-none">^^</span>
       <span className="mt-[-19px] leading-none">_</span>
     </span>
@@ -329,16 +267,6 @@ const NUMBER_POS: Record<string, [number, number]> = {
 };
 
 // ── Character → mode lookup ───────────────────────────────────────────────
-
-// 次に入力すべき文字を入力できるキーのID。濁音・小書き文字は変換元のキーを返す。
-function getNextKeyId(keys: FlickKey[], char: string | undefined): string | undefined {
-  if (!char) return undefined;
-  const baseChar = Object.keys(MOD_CYCLE).find((base) => MOD_CYCLE[base]?.includes(char)) ?? char;
-  const target = baseChar.toLowerCase();
-  return keys.find((key) =>
-    [key.c, key.l, key.u, key.r, key.d, ...(key.toggle ?? [])].some((value) => value?.toLowerCase() === target),
-  )?.id;
-}
 
 // ── Grid position helpers ──────────────────────────────────────────────────
 
@@ -497,46 +425,41 @@ interface FnCellProps {
 function FnCell({ id, col, row, rowSpan, label, icon, theme, dimmed, action, onEvent }: FnCellProps) {
   const [isPressed, setIsPressed] = useState(false);
 
-  const onPointerDown = () => {
-    setIsPressed(true);
-  };
-
-  const onPointerLeave = () => {
-    setIsPressed(false);
-  };
-
-  const onPointerUp = () => {
-    setIsPressed(false);
-    if (action) onEvent(action);
-  };
+  const onPointerDown = () => setIsPressed(true);
+  const onPointerLeave = () => setIsPressed(false);
 
   return (
-    <div
+    <button
+      type="button"
       data-key-id={id}
+      aria-label={label ?? id}
+      onClick={() => {
+        if (action) onEvent(action);
+      }}
       onPointerDown={onPointerDown}
       onPointerLeave={onPointerLeave}
-      onPointerUp={onPointerUp}
+      onPointerUp={onPointerLeave}
       onPointerCancel={onPointerLeave}
       className={cn(
-        "flex touch-none items-center justify-center p-[3px]",
+        "flex touch-none items-center justify-center border-0 bg-transparent p-[3px] focus-visible:outline-2 focus-visible:outline-primary",
         COL_START[col],
         ROW_START[row],
         rowSpan === 2 && "row-span-2",
         action ? "cursor-pointer" : "cursor-default",
       )}
     >
-      <div
+      <span
         className={cn(
+          "flex h-full w-full items-center justify-center rounded-[7px] tracking-[0.3px]",
           cellShellVariants({ theme }),
-          "tracking-[0.3px]",
           fnCellSurfaceVariants({ theme, pressed: isPressed }),
           dimmed && "opacity-50",
         )}
         style={{ filter: isPressed ? "brightness(0.9)" : undefined }}
       >
         {icon ?? label}
-      </div>
-    </div>
+      </span>
+    </button>
   );
 }
 
@@ -764,91 +687,132 @@ function FlickKeyboard({
   const [caps, setCaps] = useState(true);
 
   const activeMode = mode ?? "kana";
+  const currentPropsRef = useRef({ onEvent, activeMode, caps, threshold });
+  currentPropsRef.current = { onEvent, activeMode, caps, threshold };
+
   const activeKeys = activeMode === "english" ? ENGLISH_KEYS : activeMode === "number" ? NUMBER_KEYS : keys;
   const nextKeyId = getNextKeyId(activeKeys, nextChar);
   const activePosMap = activeMode === "english" ? ENGLISH_POS : activeMode === "number" ? NUMBER_POS : KANA_POS;
 
-  const onMove = useCallback(
-    (e: PointerEvent) => {
-      const s = pointersRef.current.get(e.pointerId);
-      if (!s) return;
-      const dir = dirOf(e.clientX - s.sx, e.clientY - s.sy, threshold);
-      if (dir !== s.dir) {
-        s.dir = dir;
-        const pointerId = e.pointerId;
-        setQuickFlicks((prev) => {
-          const without = prev.filter((q) => q.pointerId !== pointerId);
-          return dir !== "c" && s.key[dir]
-            ? [
-                ...without,
-                {
-                  pointerId,
-                  key: s.key,
-                  dir,
-                  cx: s.cx,
-                  cy: s.cy,
-                },
-              ]
-            : without;
-        });
-        setPresses((prev) => prev.map((p) => (p.pointerId === pointerId ? { ...p, dir } : p)));
-      }
-    },
-    [threshold],
-  );
+  const pointerHandlersRef = useRef<{
+    move: (event: PointerEvent) => void;
+    up: (event: PointerEvent) => void;
+    cancel: (event: PointerEvent) => void;
+  } | null>(null);
 
-  const onUp = useCallback(
-    (e: PointerEvent) => {
+  const detachPointerListeners = useCallback(() => {
+    const handlers = pointerHandlersRef.current;
+    if (!handlers) return;
+
+    window.removeEventListener("pointermove", handlers.move);
+    window.removeEventListener("pointerup", handlers.up);
+    window.removeEventListener("pointercancel", handlers.cancel);
+    pointerHandlersRef.current = null;
+  }, []);
+
+  const onMove = useCallback((e: PointerEvent) => {
+    const s = pointersRef.current.get(e.pointerId);
+    if (!s) return;
+    const dir = dirOf(e.clientX - s.sx, e.clientY - s.sy, currentPropsRef.current.threshold);
+    if (dir !== s.dir) {
+      s.dir = dir;
       const pointerId = e.pointerId;
-      const pointers = pointersRef.current;
-      const s = pointers.get(pointerId);
-      if (!s) return;
-      pointers.delete(pointerId);
-      if (pointers.size === 0) {
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
-      }
-
-      const popupTimer = popupTimersRef.current.get(pointerId);
-      if (popupTimer) {
-        clearTimeout(popupTimer);
-        popupTimersRef.current.delete(pointerId);
-      }
-
-      setPressedKeyIds((prev) => {
-        if (!prev.has(pointerId)) return prev;
-        const next = new Map(prev);
-        next.delete(pointerId);
-        return next;
+      setQuickFlicks((prev) => {
+        const without = prev.filter((q) => q.pointerId !== pointerId);
+        return dir !== "c" && s.key[dir]
+          ? [...without, { pointerId, key: s.key, dir, cx: s.cx, cy: s.cy }]
+          : without;
       });
+      setPresses((prev) => prev.map((p) => (p.pointerId === pointerId ? { ...p, dir } : p)));
+    }
+  }, []);
 
-      const existingHideTimer = quickFlickHideTimersRef.current.get(pointerId);
-      if (existingHideTimer) clearTimeout(existingHideTimer);
-      quickFlickHideTimersRef.current.set(
-        pointerId,
-        setTimeout(() => {
-          quickFlickHideTimersRef.current.delete(pointerId);
-          setQuickFlicks((prev) => prev.filter((q) => q.pointerId !== pointerId));
-        }, QUICK_FLICK_HIDE_DELAY_MS),
-      );
+  const onUp = useCallback((e: PointerEvent) => {
+    const pointerId = e.pointerId;
+    const pointers = pointersRef.current;
+    const s = pointers.get(pointerId);
+    if (!s) return;
+    pointers.delete(pointerId);
+    if (pointers.size === 0) detachPointerListeners();
 
-      setPresses((prev) => prev.filter((p) => p.pointerId !== pointerId));
+    const popupTimer = popupTimersRef.current.get(pointerId);
+    if (popupTimer) {
+      clearTimeout(popupTimer);
+      popupTimersRef.current.delete(pointerId);
+    }
 
-      const { key, dir } = s;
-      if (key.type === "caps") {
-        setCaps((c) => !c);
-        return;
-      }
-      if (key.type === "mod" && dir !== "c") {
-        onEvent({ type: "modConfirm" });
-        return;
-      }
-      const applyCase = (ch: string) => (activeMode === "english" ? (caps ? ch.toUpperCase() : ch.toLowerCase()) : ch);
-      if (dir === "c" || !key[dir]) onEvent({ type: "tap", key: { ...key, c: applyCase(key.c) } });
-      else onEvent({ type: "flick", char: applyCase(key[dir] as string) });
-    },
-    [onEvent, onMove, activeMode, caps],
-  );
+    setPressedKeyIds((prev) => {
+      if (!prev.has(pointerId)) return prev;
+      const next = new Map(prev);
+      next.delete(pointerId);
+      return next;
+    });
+
+    const existingHideTimer = quickFlickHideTimersRef.current.get(pointerId);
+    if (existingHideTimer) clearTimeout(existingHideTimer);
+    quickFlickHideTimersRef.current.set(
+      pointerId,
+      setTimeout(() => {
+        quickFlickHideTimersRef.current.delete(pointerId);
+        setQuickFlicks((prev) => prev.filter((q) => q.pointerId !== pointerId));
+      }, QUICK_FLICK_HIDE_DELAY_MS),
+    );
+
+    setPresses((prev) => prev.filter((p) => p.pointerId !== pointerId));
+
+    const { key, dir } = s;
+    const { onEvent: emitEvent, activeMode: latestMode, caps: latestCaps } = currentPropsRef.current;
+    if (key.type === "caps") {
+      setCaps((c) => !c);
+      return;
+    }
+    if (key.type === "mod" && dir !== "c") {
+      emitEvent({ type: "modConfirm" });
+      return;
+    }
+    const applyCase = (ch: string) => (latestMode === "english" ? (latestCaps ? ch.toUpperCase() : ch.toLowerCase()) : ch);
+    if (dir === "c" || !key[dir]) emitEvent({ type: "tap", key: { ...key, c: applyCase(key.c) } });
+    else emitEvent({ type: "flick", char: applyCase(key[dir] as string) });
+  }, [detachPointerListeners]);
+
+  const onCancel = useCallback((e: PointerEvent) => {
+    const pointerId = e.pointerId;
+    if (!pointersRef.current.has(pointerId)) return;
+
+    pointersRef.current.delete(pointerId);
+    if (pointersRef.current.size === 0) detachPointerListeners();
+
+    const popupTimer = popupTimersRef.current.get(pointerId);
+    if (popupTimer) {
+      clearTimeout(popupTimer);
+      popupTimersRef.current.delete(pointerId);
+    }
+    const hideTimer = quickFlickHideTimersRef.current.get(pointerId);
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      quickFlickHideTimersRef.current.delete(pointerId);
+    }
+
+    setPressedKeyIds((prev) => {
+      if (!prev.has(pointerId)) return prev;
+      const next = new Map(prev);
+      next.delete(pointerId);
+      return next;
+    });
+    setPresses((prev) => prev.filter((press) => press.pointerId !== pointerId));
+    setQuickFlicks((prev) => prev.filter((press) => press.pointerId !== pointerId));
+  }, [detachPointerListeners]);
+
+  useEffect(() => {
+    return () => {
+      detachPointerListeners();
+      for (const timer of popupTimersRef.current.values()) clearTimeout(timer);
+      for (const timer of quickFlickHideTimersRef.current.values()) clearTimeout(timer);
+      popupTimersRef.current.clear();
+      quickFlickHideTimersRef.current.clear();
+      pointersRef.current.clear();
+    };
+  }, [detachPointerListeners]);
 
   const onDown = (e: React.PointerEvent, key: FlickKey) => {
     e.preventDefault();
@@ -899,11 +863,13 @@ function FlickKeyboard({
       );
     }
     if (pointers.size === 1) {
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onUp);
+      const handlers = { move: onMove, up: onUp, cancel: onCancel };
+      pointerHandlersRef.current = handlers;
+      window.addEventListener("pointermove", handlers.move);
+      window.addEventListener("pointerup", handlers.up);
+      window.addEventListener("pointercancel", handlers.cancel);
     }
   };
-
   // ── cell factories ─────────────────────────────────────────────
   const fnCell = (props: Omit<FnCellProps, "theme" | "onEvent" | "dimmed">) => (
     <FnCell key={props.id} {...props} theme={theme} onEvent={onEvent} dimmed={presses.length > 0} />
@@ -925,20 +891,6 @@ function FlickKeyboard({
       {/* key grid */}
       <div className="pb-3.5">
         <div ref={gridRef} className="relative m-[-3px] grid grid-cols-5 grid-rows-[repeat(4,52px)]">
-          {/* left column row 1 */}
-          {activeMode === "kana" && fnCell({ id: "mod2", col: 1, row: 1, label: "" })}
-          {activeMode !== "kana" && fnCell({ id: "fn1", col: 1, row: 1, icon: <></> })}
-          {/* left column row 2 */}
-          {fnCell({ id: "undo", col: 1, row: 2, icon: <></> })}
-          {/* left column rows 3-4: mode switch */}
-          {fnCell({
-            id: "sw-eng",
-            col: 1,
-            row: 3,
-            rowSpan: 2,
-            label: "",
-            action: { type: "modeSwitch", to: "english" },
-          })}
           {/* content keys */}
           {activeKeys
             .filter((k) => activePosMap[k.id])
@@ -958,26 +910,13 @@ function FlickKeyboard({
                 onPointerDown={(e) => onDown(e, k)}
               />
             ))}
-          {/* right column */}
-          {fnCell({
-            id: "del",
-            col: 5,
-            row: 1,
-            action: { type: "delete" },
-          })}
+          {/* right-side input control */}
           {fnCell({
             id: "space",
             col: 5,
             row: 2,
             label: "空白",
             action: { type: "space" },
-          })}
-          {fnCell({
-            id: "next",
-            col: 5,
-            row: 3,
-            rowSpan: 2,
-            label: activeMode === "kana" ? "" : "",
           })}
           {quickFlicks
             .filter((q) => !presses.some((p) => p.pointerId === q.pointerId))
@@ -1009,5 +948,5 @@ function FlickKeyboard({
   );
 }
 
-export type { FlickEvent };
-export { applyMod, dirOf, FLICK_KEYS, FlickKeyboard, MOD_CYCLE };
+export type { FlickEvent, FlickMode };
+export { applyMod, dirOf, FLICK_KEYS, FlickKeyboard, getFlickModeForChar, MOD_CYCLE };

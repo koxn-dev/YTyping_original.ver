@@ -152,6 +152,10 @@ progress {
   border-radius: 5px;
 }
 
+progress#total_progress {
+  outline: none;
+}
+
 progress::-webkit-progress-bar {
   background: color-mix(in oklch, var(--color-primary), transparent 90%);
 }

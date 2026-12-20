@@ -39,15 +39,18 @@ export const ReadyPlaySpeed = () => {
 
   return (
     <TooltipWrapper label={t("speedHint")} side="top" delayDuration={0} open={playSpeed < 1} sideOffset={-20} asChild>
-      <div className="flex items-center rounded-lg border border-border border-solid px-8 py-6 shadow-md md:py-3">
-        <SpeedChangeButton buttonRef={speedDownButtonRef} buttonLabel={{ text: "-", key: "F9" }} direction="down" />
-
-        <div className="mx-8 select-none font-bold text-3xl md:text-4xl">
-          <span id="speed">{playSpeed.toFixed(2)}</span>
-          {t("speed")}
+      <div className="flex min-h-36 items-center justify-between gap-3 rounded-lg border border-border/70 bg-background/40 px-3 py-3 shadow-sm md:min-h-14 md:px-4 md:py-2">
+        <div className="min-w-32">
+          <p className="mb-0.5 font-mono text-2xl font-semibold tracking-[0.14em] text-muted-foreground md:text-[9px]">SPEED</p>
+          <div className="select-none whitespace-nowrap font-mono text-5xl font-bold tabular-nums md:text-2xl">
+            <span id="speed">{playSpeed.toFixed(2)}</span>
+            <span className="ml-1 text-2xl font-semibold text-muted-foreground md:text-sm">{t("speed")}</span>
+          </div>
         </div>
-
-        <SpeedChangeButton buttonRef={speedUpButtonRef} buttonLabel={{ text: "+", key: "F10" }} direction="up" />
+        <div className="ml-auto flex items-center gap-1">
+          <SpeedChangeButton buttonRef={speedDownButtonRef} buttonLabel={{ text: "−", key: "F9" }} direction="down" />
+          <SpeedChangeButton buttonRef={speedUpButtonRef} buttonLabel={{ text: "+", key: "F10" }} direction="up" />
+        </div>
       </div>
     </TooltipWrapper>
   );
@@ -62,21 +65,19 @@ interface SpeedChangeButtonProps {
   direction: "up" | "down";
 }
 
-// TODO: UIに汎用化
 const SpeedChangeButton = (props: SpeedChangeButtonProps) => {
   return (
     <Button
       variant="unstyled"
       ref={props.buttonRef}
-      className="px-4 py-3 font-bold text-primary-light hover:text-primary-light/90"
+      aria-label={props.direction === "up" ? "Increase playback speed" : "Decrease playback speed"}
+      className="relative flex size-36 items-center justify-center rounded-md border border-border/70 bg-card font-bold text-primary-light transition-colors hover:border-primary/60 hover:bg-primary/10 hover:text-primary-light md:size-10"
       onClick={() => {
         stepYTPlaybackRate(props.direction);
       }}
     >
-      <div className="relative top-1 text-3xl md:text-2xl">
-        {props.buttonLabel.text}
-        <small className="absolute -top-[0.9em] left-1/2 -translate-x-1/2 text-[65%]">{props.buttonLabel.key}</small>
-      </div>
+      <span className="text-5xl md:text-xl">{props.buttonLabel.text}</span>
+      <small className="absolute -top-1.5 right-1.5 font-mono text-2xl text-muted-foreground md:text-[8px]">{props.buttonLabel.key}</small>
     </Button>
   );
 };

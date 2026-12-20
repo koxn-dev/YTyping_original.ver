@@ -1,10 +1,13 @@
 import { ORPCError } from "@orpc/server";
 import { and, desc, eq, inArray, isNotNull, lte, max, sql } from "drizzle-orm";
+import { buildTypingMap } from "lyrics-typing-engine";
 import { alias, type SelectedFields } from "drizzle-orm/pg-core";
 import { ENV } from "varlock/env";
 import z from "zod/v4";
+import { downloadPublicFile, uploadPublicFile } from "@/server/api/lib/storage";
+import { CHAR_POINT } from "@/app/(typing)/type/_feature/lib/const";
+import { RawMapSchema } from "@/validator/map/raw-map-json";
 import { mirrorForgeTypeBestScore } from "@/server/api/lib/forge-type-d1";
-import { uploadPublicFile } from "@/server/api/lib/storage";
 import type { TXType } from "@/server/drizzle/client";
 import {
   maps,
@@ -21,6 +24,7 @@ import { type ORPCContext, protectedProcedure, publicProcedure } from "../../orp
 import { gzipCompress } from "../../utils/gzip";
 import { recalculateUserPP } from "../../utils/recalculate-user-pp";
 import { isValidResult } from "../../utils/result-ranking";
+import { verifyTypingRunIntegrity } from "../../utils/typing-result-integrity";
 import { generateNotificationId } from "../notification";
 
 const player = alias(users, "player");
@@ -107,7 +111,7 @@ export const resultRankingRouter = {
     if (ENV.NODE_ENV === "development") throw new ORPCError("FORBIDDEN");
     const { db, session } = context;
     const { id: userId } = session.user;
-    const { mapId, mapUpdatedAt, lineResults, status } = input;
+    const { mapId, mapUpdatedAt, lineResults, runLineResults, status } = input;
 
     const map = await db.query.mapDifficulties.findFirst({ columns: { rating: true }, where: { mapId } });
     if (!map) throw new ORPCError("NOT_FOUND");
@@ -122,8 +126,100 @@ export const resultRankingRouter = {
       });
     }
 
-    const pp = calcRawPP(resultToRawPPInput(status), map.rating);
-    const statusWithPp = { ...status, pp, starRatingSnapshot: map.rating };
+    if (status.score <= 0 || status.minPlaySpeed < 1) {
+      throw new ORPCError("FORBIDDEN", {
+        message: "ランキング登録の条件を満たしていません",
+      });
+    }
+
+    const mapJsonData = await downloadPublicFile(`map-json/${mapId}.json`);
+    if (!mapJsonData) throw new ORPCError("NOT_FOUND", { message: "譜面データが見つかりません" });
+
+    let rawMapJson: unknown;
+    try {
+      rawMapJson = JSON.parse(new TextDecoder().decode(mapJsonData));
+    } catch {
+      throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "譜面データを読み込めませんでした" });
+    }
+    const parsedMapJson = RawMapSchema.safeParse(rawMapJson);
+    if (!parsedMapJson.success) {
+      console.error("[typing-integrity] Stored map JSON failed validation", { mapId });
+      throw new ORPCError("INTERNAL_SERVER_ERROR", { message: "譜面データを検証できませんでした" });
+    }
+
+    const builtMapLines = buildTypingMap({
+      rawMapLines: parsedMapJson.data,
+      charPoint: CHAR_POINT,
+    });
+    const runValidation = verifyTypingRunIntegrity({
+      builtMapLines,
+      runLineResults,
+      isMapCaseSensitive: builtMapLines[0]?.options?.isCaseSensitive ?? false,
+      isInputCaseSensitive: status.isCaseSensitive || (builtMapLines[0]?.options?.isCaseSensitive ?? false),
+      charPoint: CHAR_POINT,
+    });
+
+    if (runValidation.issues.length > 0 || !runValidation.metrics) {
+      console.warn("[typing-integrity] Ranking submission rejected", {
+        userId,
+        mapId,
+        issues: runValidation.issues,
+      });
+      throw new ORPCError("BAD_REQUEST", {
+        message: "入力記録の整合性を確認できませんでした。ページを再読み込みして、もう一度プレイしてください",
+      });
+    }
+
+    const verified = runValidation.metrics;
+    const isStatusConsistent =
+      status.score === verified.score &&
+      status.miss === verified.miss &&
+      status.lost === verified.lost &&
+      status.maxCombo === verified.maxCombo &&
+      status.kpm === verified.kpm &&
+      status.kanaToRomaKpm === verified.kanaToRomaKpm &&
+      status.romaType === verified.romaType &&
+      status.kanaType === verified.kanaType &&
+      status.flickType === verified.flickType &&
+      status.englishType === verified.englishType &&
+      status.spaceType === verified.spaceType &&
+      status.symbolType === verified.symbolType &&
+      status.numType === verified.numType &&
+      status.minPlaySpeed === verified.minPlaySpeed &&
+      Math.abs(status.clearRate - verified.clearRate) <= 0.11;
+
+    if (!isStatusConsistent) {
+      console.warn("[typing-integrity] Submitted summary differs from replay", {
+        userId,
+        mapId,
+        status,
+        verified,
+      });
+      throw new ORPCError("BAD_REQUEST", {
+        message: "集計結果が入力記録と一致しません。ページを再読み込みして、もう一度プレイしてください",
+      });
+    }
+
+    const verifiedStatus = {
+      ...status,
+      score: verified.score,
+      miss: verified.miss,
+      lost: verified.lost,
+      maxCombo: verified.maxCombo,
+      kpm: verified.kpm,
+      kanaToRomaKpm: verified.kanaToRomaKpm,
+      romaType: verified.romaType,
+      kanaType: verified.kanaType,
+      flickType: verified.flickType,
+      englishType: verified.englishType,
+      spaceType: verified.spaceType,
+      symbolType: verified.symbolType,
+      numType: verified.numType,
+      minPlaySpeed: verified.minPlaySpeed,
+      clearRate: verified.clearRate,
+    };
+    const pp = calcRawPP(resultToRawPPInput(verifiedStatus), map.rating);
+    const statusWithPp = { ...verifiedStatus, pp, starRatingSnapshot: map.rating };
 
     const existingResult = await db.query.results.findFirst({
       where: { userId, mapId },
@@ -133,6 +229,23 @@ export const resultRankingRouter = {
     if (existingResult?.invalidatedAt) {
       throw new ORPCError("FORBIDDEN", { message: "この譜面の記録は無効とされているため、ランキングに登録できません" });
     }
+
+    const previousStatus = existingResult
+      ? await db.query.resultStatuses.findFirst({
+          columns: { score: true },
+          where: { resultId: existingResult.id },
+        })
+      : null;
+    if (
+      previousStatus &&
+      (verified.miss > 0 || verified.lost > 0) &&
+      verified.score < previousStatus.score
+    ) {
+      throw new ORPCError("FORBIDDEN", {
+        message: "ミスまたは未入力を含む記録で、既存の自己ベストを下回る結果は登録できません",
+      });
+    }
+
     const result = await db.transaction(async (tx) => {
       let resultId: number | undefined;
 

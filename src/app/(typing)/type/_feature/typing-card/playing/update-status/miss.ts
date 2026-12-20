@@ -16,7 +16,17 @@ export const updateMissStatus = () => {
   setTypingStatus(newStatus);
 };
 
-export const updateMissSubstatus = ({ constantLineTime, failKey }: { constantLineTime: number; failKey: string }) => {
+export const updateMissSubstatus = ({
+  constantLineTime,
+  failKey,
+  eventCode,
+  shiftKey,
+}: {
+  constantLineTime: number;
+  failKey: string;
+  eventCode?: string;
+  shiftKey?: boolean;
+}) => {
   const map = getBuiltMap();
   if (!map) return;
 
@@ -27,6 +37,14 @@ export const updateMissSubstatus = ({ constantLineTime, failKey }: { constantLin
 
   setLineSubstatus({
     missCount: lineMissCount + 1,
-    types: [...types, { char: failKey, time: constantLineTime }],
+    types: [
+      ...types,
+      {
+        char: failKey,
+        time: constantLineTime,
+        ...(eventCode ? { code: eventCode } : {}),
+        ...(shiftKey !== undefined ? { shiftKey } : {}),
+      },
+    ],
   });
 };

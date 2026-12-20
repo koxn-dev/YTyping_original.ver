@@ -19,15 +19,15 @@ export const MapListControls = () => {
   const isLogin = !!session?.user?.id;
 
   return (
-    <section className="flex w-full flex-col gap-3">
+    <section className="relative isolate flex w-full flex-col gap-3 overflow-hidden rounded-xl border border-border/70 bg-card/65 p-3 shadow-sm before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-primary/55 before:to-transparent sm:gap-4 sm:p-4">
       <KeywordInput />
       <ImportantNotices />
       <ContactReplies />
-      <div className="flex flex-col gap-3 sm:flex-row">
+      <div className="flex flex-col gap-3 border-t border-border/60 pt-3 sm:flex-row sm:pt-4">
         {isLogin && <MapListTagFilter />}
         <DifficultyFilter className={cn(!isLogin && "lg:max-w-1/2")} />
       </div>
-      <CardWithContent className={{ card: "p-0", cardContent: "flex flex-wrap items-center justify-between p-1.5" }}>
+      <CardWithContent className={{ card: "rounded-lg border border-border/60 bg-background/40 p-0 shadow-none", cardContent: "flex flex-wrap items-center justify-between gap-2 p-2" }}>
         <SortControls />
         <div className="flex items-center gap-3">
           <VolumeRange YTPlayer={YTPlayer} size="sm" sliderClassName="w-[140px]" />

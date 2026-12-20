@@ -433,6 +433,8 @@
       "modeFlick": "Flick",
       "loadingResult": "Loading result data...",
       "practiceStart": "Start in practice mode",
+      "configTitle": "Session setup",
+      "startSession": "Start session",
       "start": "Press Enter / click the video to start",
       "speedHint": "Speeds below 1.00x start practice mode.",
       "speed": "x",

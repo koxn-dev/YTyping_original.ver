@@ -7,29 +7,34 @@ export const useWindowScale = ({ contentWidth = 1160 }: { contentWidth: number }
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    function handleResize() {
-      const windowWidth = window.innerWidth;
-      const windowHeight = window.innerHeight;
+    let resizeFrame = 0;
 
-      const scaleX = windowWidth / contentWidth;
-      const scaleY = windowHeight / CONTENT_HEIGHT;
+    const handleResize = () => {
+      if (resizeFrame) {
+        window.cancelAnimationFrame(resizeFrame);
+      }
 
-      // 横幅と高さの縮小比率の中で最小のものを選ぶ
-      const dynamicScale = Math.min(scaleX, scaleY);
+      resizeFrame = window.requestAnimationFrame(() => {
+        const scaleX = window.innerWidth / contentWidth;
+        const scaleY = window.innerHeight / CONTENT_HEIGHT;
+        const dynamicScale = Math.min(scaleX, scaleY);
 
-      setScale(dynamicScale);
-      setReady(true);
-    }
+        setScale(dynamicScale);
+        setReady(true);
+        resizeFrame = 0;
+      });
+    };
 
-    // 初回ロード時のサイズに基づいてスケーリング
     handleResize();
-
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
+    window.visualViewport?.addEventListener("resize", handleResize, { passive: true });
 
     return () => {
+      if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
       window.removeEventListener("resize", handleResize);
+      window.visualViewport?.removeEventListener("resize", handleResize);
     };
-  }, []);
+  }, [contentWidth]);
 
   return { scale, ready };
 };

@@ -23,9 +23,7 @@ export const TotalTimeProgress = (props: TotalTimeProgressProps) => {
       value={totalProgressValueAtom}
       max={totalProgressMaxAtom}
       atomStore={store}
-      className={
-        "h-[16px] w-full max-sm:my-2 md:h-[10px] [&::-moz-progress-bar]:rounded-lg [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:rounded-lg [&::-webkit-progress-value]:rounded-lg [&::-webkit-progress-value]:bg-primary"
-      }
+      className="h-1.5 w-full overflow-hidden rounded-full bg-muted/50 outline-none [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-muted/50 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary"
     />
   );
 };

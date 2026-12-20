@@ -5,11 +5,10 @@ import { createTypingWord, executeTypingInput, handleTyping, isTypingKey, type T
 import { useEffect } from "react";
 import { getBuiltMap, useBuiltMapState } from "@/app/(typing)/type/_feature/atoms/built-map";
 import { getSession } from "@/auth/client";
-import { type FlickEvent, MOD_CYCLE } from "@/ui/flick-keyboard";
+import { MOD_CYCLE, type FlickEvent } from "@/ui/flick-keyboard-mode";
 import { cn } from "@/utils/cn";
 import { getTimezone } from "@/utils/date";
 import { getBaseUrl } from "@/utils/get-base-url";
-import { useActiveElement } from "@/utils/hooks/use-active-element";
 import { getReplayRankingResult } from "../../atoms/replay";
 import { getTypingStats, resetTypingStats, type TypingStats } from "../../atoms/stats";
 import { store } from "../../atoms/store";
@@ -55,21 +54,12 @@ interface PlayingProps {
 }
 
 export const PlayingScene = ({ className }: PlayingProps) => {
-  const activeElement = useActiveElement();
   usePlayingSetup();
 
-  // text系inputにフォーカスが当たっている場合はkeydownイベントを登録しない
   useEffect(() => {
-    const isTextInput = activeElement?.tagName === "INPUT" || activeElement?.tagName === "TEXTAREA";
-
-    if (!isTextInput) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [activeElement]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   return (
     <div
@@ -132,7 +122,20 @@ export const usePlayingSetup = () => {
   }, [scene, map]);
 };
 
+const isEditableTarget = (target: EventTarget | null): boolean => {
+  if (!(target instanceof Element)) return false;
+
+  return (
+    target.closest(
+      'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="combobox"]',
+    ) !== null
+  );
+};
+
 const handleKeyDown = (event: KeyboardEvent) => {
+  // IME変換中のキーや編集可能なUI上のキーをゲーム入力として扱わない。
+  if (event.isComposing || event.keyCode === 229 || isEditableTarget(event.target)) return;
+
   const isPaused = getIsPaused();
   const scene = getScene();
 
@@ -160,7 +163,14 @@ const handleKeyDown = (event: KeyboardEvent) => {
           }
           setTypingWord(nextTypingWord);
           updateSuccessStatus({ isCompleted, constantRemainLineTime, updatePoint, constantLineTime });
-          updateSuccessSubstatus({ constantLineTime, isCompleted, successKey, chunkType });
+          updateSuccessSubstatus({
+            constantLineTime,
+            isCompleted,
+            successKey,
+            chunkType,
+            eventCode: event.code,
+            shiftKey: event.shiftKey,
+          });
           dispatchTypeEvent("type:success", { successKey, isCompleted, chunkType, constantLineTime, updatePoint });
 
           return { constantLineTime };
@@ -172,7 +182,12 @@ const handleKeyDown = (event: KeyboardEvent) => {
 
           triggerMissSound();
           updateMissStatus();
-          updateMissSubstatus({ constantLineTime, failKey });
+          updateMissSubstatus({
+            constantLineTime,
+            failKey,
+            eventCode: event.code,
+            shiftKey: event.shiftKey,
+          });
           dispatchTypeEvent("type:miss", { failKey });
         },
 
@@ -182,9 +197,7 @@ const handleKeyDown = (event: KeyboardEvent) => {
           }
 
           const count = getLineCount();
-          if (hasLineResultImproved(count)) {
-            saveLineResult(count, constantLineTime);
-          }
+          saveLineResult(count, constantLineTime, hasLineResultImproved(count));
 
           dispatchTypeEvent("type:lineCompleted", { constantLineTime });
 
@@ -257,9 +270,7 @@ export const handleFlickInput = (e: FlickEvent) => {
         }
 
         const count = getLineCount();
-        if (hasLineResultImproved(count)) {
-          saveLineResult(count, constantLineTime);
-        }
+        saveLineResult(count, constantLineTime, hasLineResultImproved(count));
 
         dispatchTypeEvent("type:lineCompleted", { constantLineTime });
 

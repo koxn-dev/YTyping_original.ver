@@ -1,7 +1,12 @@
 import { createDisplayWord } from "lyrics-typing-engine";
 import { countPerMinute } from "@/utils/math";
 import { getBuiltMap } from "../../atoms/built-map";
-import { getLineResultByIndex, setLineResultByIndex } from "../../atoms/line-results";
+import {
+  getLineResultByIndex,
+  setAttemptLineResultByIndex,
+  setLineResultByIndex,
+} from "../../atoms/line-results";
+import type { TypingLineResult } from "@/validator/result/result";
 import { getLineSubstatus } from "../../atoms/line-substatus";
 import { getTypingSubstatus, setTypingSubstatus } from "../../atoms/substatus";
 import { getPlayingInputMode, getTypingWord } from "../../atoms/typing-word";
@@ -31,16 +36,34 @@ export const hasLineResultImproved = (count: number) => {
   return currentLineScore >= savedLineScore && !isPaused && scene !== "replay" && playSpeed >= 1;
 };
 
-export const saveLineResult = (count: number, constantLineTime: number) => {
+export const saveLineResult = (
+  count: number,
+  constantLineTime: number,
+  shouldSavePersonalBest = true,
+) => {
+  const snapshot = createCurrentLineResult(count, constantLineTime);
+  if (!snapshot) return;
+
+  setAttemptLineResultByIndex({ index: count, lineResult: snapshot.lineResult });
+
+  // Loss and clear-rate values describe this attempt, not only personal-best lines.
+  if (snapshot.actualLostNotes > 0) {
+    setTypingStatus((prev) => ({ ...prev, lost: prev.lost + snapshot.actualLostNotes }));
+  }
+  if (snapshot.pointLostNotes > 0) {
+    const { clearRate } = getTypingSubstatus();
+    setTypingSubstatus({ clearRate: clearRate - snapshot.map.keyRate * snapshot.pointLostNotes });
+  }
+
+  if (shouldSavePersonalBest) {
+    setLineResultByIndex({ index: count, lineResult: snapshot.lineResult });
+  }
+};
+
+const createCurrentLineResult = (count: number, constantLineTime: number) => {
   const { lostWord, actualLostNotes, pointLostNotes } = generateLostWord();
   const map = getBuiltMap();
-  if (!map) return;
-
-  if (actualLostNotes > 0) setTypingStatus((prev) => ({ ...prev, lost: prev.lost + actualLostNotes }));
-  if (pointLostNotes > 0) {
-    const { clearRate } = getTypingSubstatus();
-    setTypingSubstatus({ clearRate: clearRate - map.keyRate * pointLostNotes });
-  }
+  if (!map) return null;
 
   const typingStatus = getTypingStatus();
   const { missCount, typeCount, types, startSpeed, startInputMode } = getLineSubstatus();
@@ -57,40 +80,38 @@ export const saveLineResult = (count: number, constantLineTime: number) => {
         .join("")}`
     : "";
 
-  setLineResultByIndex({
-    index: count,
-    lineResult: isTypingLine
-      ? {
-          status: {
-            point: typingStatus.point,
-            timeBonus: typingStatus.timeBonus,
-            typeCount,
-            missCount,
-            typedHiragana: map.isCaseSensitive ? typingWord.correct.kana : typingWord.correct.kana.toLowerCase(),
-            lostHiragana: lostHiraganaJoined,
-            rkpm: lineRkpm,
-            kpm: getLineKpm(),
-            lostWord,
-            lostCount: actualLostNotes,
-            combo: getCombo(),
-            typingTime: roundedTotalTypeTime,
-            mode: startInputMode,
-            speed: startSpeed,
-          },
-          types,
-        }
-      : {
-          status: {
-            combo: getCombo(),
-            typingTime: roundedTotalTypeTime,
-            mode: startInputMode,
-            speed: startSpeed,
-          },
-          types,
+  const lineResult: TypingLineResult = isTypingLine
+    ? {
+        status: {
+          point: typingStatus.point,
+          timeBonus: typingStatus.timeBonus,
+          typeCount,
+          missCount,
+          typedHiragana: map.isCaseSensitive ? typingWord.correct.kana : typingWord.correct.kana.toLowerCase(),
+          lostHiragana: lostHiraganaJoined,
+          rkpm: lineRkpm,
+          kpm: getLineKpm(),
+          lostWord,
+          lostCount: actualLostNotes,
+          combo: getCombo(),
+          typingTime: roundedTotalTypeTime,
+          mode: startInputMode,
+          speed: startSpeed,
         },
-  });
-};
+        types,
+      }
+    : {
+        status: {
+          combo: getCombo(),
+          typingTime: roundedTotalTypeTime,
+          mode: startInputMode,
+          speed: startSpeed,
+        },
+        types,
+      };
 
+  return { lineResult, actualLostNotes, pointLostNotes, map };
+};
 const generateLostWord = () => {
   const typingWord = getTypingWord();
 

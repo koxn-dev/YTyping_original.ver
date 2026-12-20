@@ -28,11 +28,11 @@ export const TabsArea = ({ className }: TabsAreaProps) => {
       id="tabs-area"
     >
       <TabLists />
-      <TabsContent keepMounted value="status" className="tab-card">
+      <TabsContent keepMounted value="status" className="tab-card mt-2">
         <StatusCard className="h-80 md:h-56" />
       </TabsContent>
 
-      <TabsContent value="ranking" className="tab-card">
+      <TabsContent value="ranking" className="tab-card mt-2">
         <RankingTableCard className="h-80 md:h-56" />
       </TabsContent>
     </Tabs>
@@ -42,11 +42,11 @@ export const TabsArea = ({ className }: TabsAreaProps) => {
 const TabLists = () => {
   const t = useTranslations("typing.tabs");
   return (
-    <TabsList variant="underline" className="h-28 w-full select-none bg-transparent pl-8 md:h-9">
+    <TabsList variant="underline" className="h-32 w-full select-none border-b border-border/60 bg-transparent px-2 md:h-10">
       {TAB_NAMES.map((name) => (
         <TabsTrigger
           variant="underline"
-          className="flex max-w-80 flex-1 items-end text-5xl max-md:pb-5 md:max-w-50 md:text-xl"
+          className="flex h-full max-w-48 flex-1 items-center justify-center px-3 text-5xl font-semibold transition-colors md:text-sm"
           key={name}
           value={name}
           onFocus={(e) => e.target.blur()}
